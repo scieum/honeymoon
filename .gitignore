@@ -1,0 +1,9 @@
+.env
+.env.*
+.booking-refs.local.json
+.trip-plan.json*
+.DS_Store
+*.pdf
+*.xlsx
+*여행*계획*.md
+*여행*계획*.md

@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>바르셀로나·리스본 여행</title>
+
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{line-height:1.12;letter-spacing:-.02em;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="planner.css">
+<link rel="stylesheet" href="trip-map.css">
+</head>
+<body>
+
+<div class="wrap ticket-band">
+  <section class="trip-pass" aria-label="하연과 윤지의 신혼여행 탑승권">
+    <div class="trip-pass__label" lang="en">BOARDING<br>PASS</div>
+    <div class="trip-pass__people">
+      <small>승객</small>
+      <div class="trip-pass__names">
+        <span class="trip-pass__name"><b>하연</b><span lang="en">HaYun</span></span>
+        <span class="trip-pass__name"><b>윤지</b><span lang="en">YoonJi</span></span>
+      </div>
+    </div>
+    <div class="trip-pass__stub">
+      <span class="trip-pass__cities" aria-label="바르셀로나와 리스본">BCN / LIS</span>
+      <span class="trip-pass__dates">2026.12.16–27</span>
+      <span class="trip-pass__bars" aria-hidden="true"></span>
+    </div>
+  </section>
+  <nav class="booking-links" aria-label="항공권 예약사">
+    <a href="https://kr.trip.com/" target="_blank" rel="noopener noreferrer">가는 편 · 트립닷컴 <span aria-hidden="true">↗</span></a>
+    <a href="https://kr.gotogate.com/" target="_blank" rel="noopener noreferrer">오는 편 · 고투게이트 <span aria-hidden="true">↗</span></a>
+  </nav>
+</div>
+<header class="mast"><div class="wrap"><a class="brand" href="#home"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>여행수첩</a><nav class="mainnav" aria-label="주 메뉴"><a href="#home" data-section="home">오늘</a><a href="#database" data-section="database">전체 일정</a><a href="#flights" data-section="docs">여행 자료</a></nav><div class="nav-end"><small>바르셀로나 · 리스본</small><button class="planner-trigger" type="button" id="open-planner">여행 플래너</button></div></div></header>
+<main class="wrap"><nav id="docnav" class="docnav" aria-label="여행 자료" hidden></nav><section class="view" id="v-home"></section><section class="view" id="v-database"></section>
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:0;background:var(--card);overflow:hidden}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;background:var(--soft)}
+.chead b{font-size:15px}
+.cbody{padding:16px 18px}
+.st{font-size:13px;font-weight:800;white-space:nowrap}
+.st.ok{color:var(--green)}.st.todo{color:var(--red)}.st.wait{color:light-dark(#9a6500,#ffcf5c)}
+.fl{display:grid;grid-template-columns:18px minmax(0,1fr);gap:0 12px}
+.dot{width:12px;height:12px;border-radius:0;border:3px solid var(--blue);margin-top:6px;background:var(--card)}
+.rail{width:2px;background:var(--line);margin:0 auto}
+.fl .t{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.fl .t small{font-weight:600;font-size:14px;color:var(--mute);margin-left:6px}
+.fl .a{color:var(--mute);font-size:15px;margin-bottom:4px}
+.seg{margin:8px 0 12px;padding:10px 12px;border-radius:0;background:var(--soft);font-size:14px}
+.codes{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.code{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.code span{color:var(--mute)}
+.code b{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.cp{border:1px solid var(--line);background:var(--bg);border-radius:0;padding:6px 10px;font-size:13px;font-weight:700;min-height:36px}
+.cp:focus-visible,.day:focus-visible,.tab:focus-visible,.chk input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.io div{background:var(--soft);border-radius:0;padding:10px 12px}
+.io span{display:block;font-size:13px;color:var(--mute)}
+.io b{font-size:16px}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.warn{font-size:14px;color:var(--red);font-weight:600;margin:6px 0 0}
+</style>
+ <section class="view" id="v-flights">
+  <div class="vh"><h2>항공권</h2><p>시각은 모두 현지 시각이에요</p></div>
+  <div class="cards" id="flights"></div>
+ </section>
+
+ <section class="view" id="v-stays">
+  <div class="vh"><h2>숙소</h2><p>3곳, 총 9박 · 모두 예약 확정</p></div>
+  <div class="cards" id="stays"></div>
+ </section>
+
+<style>
+.tix{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.tk{display:grid;grid-template-columns:minmax(0,1fr) 110px;border-radius:0;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.tk .m{padding:16px 18px}
+.tk .m h3{font-size:19px;margin:6px 0 4px}
+.tk .s{border-left:2px dashed var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:10px;background:var(--soft)}
+.tk .s b{font-size:24px;font-weight:800;line-height:1}.tk .s span{font-size:13px;color:var(--mute)}
+.tk.hot .s{background:var(--sun);color:#141414}.tk.hot .s span{color:#3a3000}
+.tk ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+@media(max-width:600px){.tk{grid-template-columns:1fr}.tk .s{grid-row:1;border-left:0;border-bottom:2px dashed var(--line);flex-direction:row;justify-content:space-between;padding:10px 18px}.tk .s b{font-size:20px}.code{flex-wrap:wrap}.code span{flex:1 0 100%}}
+</style>
+ <section class="view" id="v-tickets">
+  <div class="vh"><h2>예약·티켓</h2><p>경기, 투어, 입장권</p></div>
+  <div class="tix" id="tickets"></div>
+ </section>
+
+<style>
+.ejump{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:0 0 18px}
+.ejump a{flex:none;border:1px solid var(--line);background:var(--card);border-radius:0;padding:8px 14px;font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);min-height:40px;display:flex;align-items:center}
+.esec{margin:0 0 30px;scroll-margin-top:70px}
+.esec>h3{font-size:21px;margin:0 0 4px}
+.esec>p.note{margin:0 0 12px}
+.eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.ec{border:1px solid var(--line);border-radius:0;background:var(--card);padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.ec h4{margin:0;font-size:17px;line-height:1.3}
+.ec .ko{font-size:13px;color:var(--mute);margin:0}
+.ec .mn{font-size:15px;margin:0}
+.ec .hr{font-size:13px;color:var(--mute);margin:0}
+.ec .cl{font-size:13px;color:var(--red);font-weight:700;margin:0}
+.ec .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:6px;font-size:12px;color:var(--mute)}
+.plan{align-self:flex-start;font-size:12px;font-weight:800;border-radius:0;padding:2px 8px;background:var(--soft);color:var(--blue)}
+.oilg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.oil{border:1px solid var(--line);border-top:5px solid #7a9a2e;border-radius:0;background:var(--card);padding:14px}
+.oil b{font-size:17px}.oil i{display:block;font-style:normal;font-size:12px;color:var(--mute)}
+.oil p{margin:6px 0 0;font-size:14px}.oil small{display:block;margin-top:6px;font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{border-radius:0;background:var(--soft);padding:6px 12px;font-size:14px;font-weight:600}
+.warn{border:1px solid color-mix(in srgb,var(--red) 35%,var(--line));background:color-mix(in srgb,var(--red) 6%,var(--card));border-radius:0;padding:12px 14px;font-size:15px;margin:0 0 18px}
+.warn b{color:var(--red)}
+@media(max-width:900px){.oilg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.oilg{grid-template-columns:1fr}}
+</style>
+ <section class="view" id="v-instagram"><div class="vh"><h2>장소별 인스타그램</h2></div><label class="ig-search">장소 찾기 <input id="ig-query" type="search" placeholder="한글 또는 현지 이름"></label><div id="ig-saved" class="ig-saved"></div><div id="ig-results"></div></section>
+ <section class="view" id="v-eat">
+  <div class="vh"><h2>맛집</h2><p>친구 추천 · 투어펠리스 · 인스타에서 모았어요</p></div>
+  <nav class="ejump" aria-label="맛집 바로가기"><a href="#e-food">식당</a><a href="#e-sweet">디저트</a><a href="#e-drink">마셔볼 것</a><a href="#e-market">로컬 시장</a></nav>
+  <p class="note" style="margin:-6px 0 16px">영업시간은 가기 전에 구글 지도에서 한 번 더 확인하세요.</p>
+  <div class="esec" id="e-food"><h3>식당</h3><p class="note">파란 표시는 날짜별 일정에 넣어 둔 곳이에요</p><div class="eg" id="eat-food"></div></div>
+  <div class="esec" id="e-sweet"><h3>디저트</h3><div class="eg" id="eat-sweet"></div></div>
+  <div class="esec" id="e-drink"><h3>스페인에서 마셔볼 것</h3><div class="chips" id="eat-drink"></div></div>
+  <div class="esec" id="e-market"><h3>보케리아 말고 로컬 시장</h3><div class="eg" id="eat-market"></div></div>
+ </section>
+
+ <section class="view" id="v-shop">
+  <div class="vh"><h2>쇼핑·기념품</h2><p>살 것 체크는 이 기기에만 저장돼요</p></div>
+  <nav class="ejump" aria-label="쇼핑 바로가기"><a href="#s-route">날짜별 동선</a><a href="#s-list">살 것 목록</a><a href="#s-shop">바르셀로나 가게</a><a href="#s-mart">마트 장보기</a><a href="#s-oil">올리브오일</a><a href="#s-lis">리스본</a><a href="#s-tax">택스리펀</a></nav>
+  <div class="warn"><b>사기 전에</b> · 올리브오일·와인은 기내에 못 들고 타요(100ml 넘는 액체). 위탁 수하물에 넣고, 리스본을 거쳐 가니 뽁뽁이로 감싸세요. 하몽 같은 육가공품은 한국 반입 금지라 현지에서 드세요.</div>
+  <div class="esec" id="s-route"><h3>날짜별 쇼핑 동선</h3><div class="sroute" id="shop-route"></div></div>
+  <div class="esec" id="s-list"><h3>기념품 살 것 목록</h3><p class="note"><b id="shop-n">0</b>개 샀어요</p><div class="sl"><div><h4 class="slh">바르셀로나</h4><div id="shop-bcn"></div></div><div><h4 class="slh">리스본</h4><div id="shop-lis"></div></div></div></div>
+  <div class="esec" id="s-shop"><h3>바르셀로나 기념품 가게</h3><p class="note">파란 표시는 날짜별 일정에 넣어 둔 곳이에요</p><div class="eg" id="eat-shop"></div>
+   <h4 class="slh" style="margin-top:18px">스페인 브랜드</h4><div class="chips" id="shop-brands"></div><p class="note">본고장이라 한국보다 싼 편이에요. 큰 금액은 택스리펀 서류 꼭 받기.</p></div>
+  <div class="esec" id="s-mart"><h3>마트 장보기 목록</h3><p class="note">메르카도나·동네 마트 기준. 대부분 일요일 휴무</p><div id="eat-mart" class="grp"></div></div>
+  <div class="esec" id="s-oil"><h3>올리브오일 고르는 법</h3><p class="note">라벨에서 품종(Variedad)을 확인하세요</p><div class="oilg" id="eat-oil"></div></div>
+  <div class="esec" id="s-lis"><h3>리스본 기념품</h3><p class="note">친구 목록엔 없어서 리스본에서 많이 사는 것으로 골랐어요. 영업시간은 구글 지도 확인</p><div class="eg" id="shop-lis-shops"></div></div>
+  <div class="esec" id="s-tax"><h3>택스리펀 (스페인에서 산 것)</h3><ol class="tax" id="shop-tax"></ol></div>
+ </section>
+<style>
+.sroute{display:grid;gap:0;border-left:3px solid var(--blue);margin-left:6px}
+.sroute>div{position:relative;padding:4px 0 14px 18px}
+.sroute>div::before{content:"";position:absolute;left:-8px;top:8px;width:13px;height:13px;border-radius:0;background:var(--card);border:3px solid var(--blue)}
+.sroute b{display:block;font-size:16px}.sroute span{font-size:13px;color:var(--mute);font-weight:700}.sroute p{margin:2px 0 0;font-size:15px}
+.sl{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px}
+.slh{margin:0 0 4px;font-size:15px;color:var(--mute)}
+.tax{margin:0;padding-left:22px;display:grid;gap:10px}.tax li{font-size:15px}.tax b{display:block;font-size:16px}
+@media(max-width:900px){.sl{grid-template-columns:1fr}}
+</style>
+
+<style>
+.prep{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.prog{height:10px;border-radius:0;background:var(--soft);overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
+.grp h3{font-size:18px;margin:18px 0 6px}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.chk input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--blue);flex:none}
+.chk span{font-size:16px}.chk small{display:block;color:var(--mute);font-size:14px}
+.chk input:checked+span{color:var(--mute);text-decoration:line-through}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th,.tbl td{padding:9px 6px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{font-size:13px;color:var(--mute);font-weight:700}
+.tbl td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.tbl tr.sum td{border-top:2px solid var(--ink);font-weight:800}
+.bars{display:grid;gap:8px;margin:10px 0 18px}
+.bar{display:grid;grid-template-columns:96px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;border-radius:0;background:var(--blue)}
+.bar.h i{background:var(--sun)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:900px){.prep{grid-template-columns:1fr}}
+</style>
+ <section class="view" id="v-prep">
+  <div class="vh"><h2>준비·비용</h2><p>체크 표시는 이 기기에만 저장돼요</p></div>
+  <div class="prep">
+   <div><b id="progt">0 / 0 완료</b><div class="prog"><i id="progbar"></i></div><div id="checks"></div></div>
+   <div>
+    <h3 style="font-size:20px;margin:0 0 4px">지금까지 쓴 돈</h3>
+    <p class="note" style="margin:0 0 6px">2인 합계 · 결제 완료 기준</p>
+    <div class="bars" id="bars"></div>
+    <div class="scroll"><table class="tbl" id="costs"></table></div>
+    <h3 style="font-size:20px;margin:22px 0 4px">현장에서 낼 돈</h3>
+    <div class="scroll"><table class="tbl" id="onsite"></table></div>
+    <div class="box" style="margin-top:18px"><h4>긴급 연락</h4><b>유럽 공통 긴급번호 112</b><p>바르셀로나 재즈 호텔 +34 935 52 96 96</p><p>여권 사본과 예약번호는 이 페이지와 휴대폰 사진에 같이 두세요.</p></div>
+   </div>
+  </div>
+ </section>
+<style>
+@font-face{font-family:Pretendard;src:url("fonts/Pretendard-Regular.woff2") format("woff2");font-style:normal;font-weight:100 500;font-display:swap}
+@font-face{font-family:Pretendard;src:url("fonts/Pretendard-SemiBold.woff2") format("woff2");font-style:normal;font-weight:501 650;font-display:swap}
+@font-face{font-family:Pretendard;src:url("fonts/Pretendard-Bold.woff2") format("woff2");font-style:normal;font-weight:651 900;font-display:swap}
+:root {
+  color-scheme: light;
+  --bg: #fff; --card: #fff; --ink: #141414; --mute: #636363;
+  --soft: #f3f3f3; --field: #f0f0f0; --line: #e0e0e0;
+  --blue: var(--ink); --deep: var(--ink); --sun: #bdbdbd; --green: #333; --red: #444;
+}
+body { font: 400 16px/1.5 Pretendard; color: var(--ink); background: white; padding: 0 0 48px; }
+h1,h2,h3,h4 { margin: 0; letter-spacing: 0; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+button,input,select,textarea { font-family: inherit; } button,a { touch-action: manipulation; }
+button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible { outline: 2px solid #141414; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.wrap { width: 100%; max-width: 1264px; padding-inline: 44px; margin-inline: auto; }
+.mast { background: white; border-bottom: 1px solid var(--line); }
+.mast .wrap { min-height: 76px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center; }
+.brand { display: inline-flex; align-items: center; gap: 10px; width: fit-content; color: var(--ink); text-decoration: none; font-size: 22px; font-weight: 700; }
+.brandmark { display: grid; grid-template-columns: repeat(2,7px); grid-template-rows: repeat(2,7px); gap: 2px; place-content: center; width: 31px; height: 31px; border-radius:0; background: var(--ink); }
+.brandmark i { background: white; border-radius:0; }.brandmark i:nth-child(2),.brandmark i:nth-child(3) { transform:none; }
+.mainnav,.seg { display:inline-flex; gap:4px; padding:0; border-radius:0; background:white; }
+.mainnav a,.seg button,.filters button,.docnav a,.planner-trigger,.edit-day,.day-links a,.head-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; padding: 8px 16px; border-radius:0; text-decoration: none; color: var(--mute); background: transparent; font: 600 14px/1.4 Pretendard; }
+.filters button[aria-pressed=true],.planner-trigger { background: var(--ink); color: white; }
+.mainnav a,.docnav a,.db-tools .seg button { border-bottom:2px solid transparent; }
+.mainnav a[aria-current=page],.docnav a[aria-current=page],.db-tools .seg button[aria-pressed=true] { color:var(--ink); border-bottom-color:var(--ink); background:transparent; box-shadow:none; }
+.mast .planner-trigger { justify-self: end; min-height: 40px; }
+.nav-end { display:flex; align-items:center; justify-content:flex-end; gap:16px; }
+.nav-end small { color:var(--mute); font-size:12px; white-space:nowrap; }
+main.wrap { padding-block: 32px 40px; }
+.view { display: none; }.view.on { display: block; }
+.heading,.section-title,.db-tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.heading { margin: 0 0 24px; }.heading h1,.vh h2 { font-size: 40px; line-height: 1.3; font-weight: 700; }
+.heading p,.vh p { margin: 6px 0 0; color: var(--mute); font-size: 15px; }
+.head-link,.edit-day,.day-links a { border: 1px solid var(--line); color: var(--ink); background:white; }
+.head-link:hover,.edit-day:hover,.day-links a:hover,.filters button:hover:not([aria-pressed=true]) { background: var(--soft); }
+.poster { display: grid; grid-template-columns: minmax(0,1fr) 30%; border:1px solid var(--line); border-radius:0; overflow: hidden; }
+.poster-info { padding: 24px 28px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:6px; }
+.poster-info small,.tiny,.db-num,.fact small,.section-title small { color:var(--mute); font-size:13px; font-weight:600; }
+.poster-info h2 { font-size: 32px; line-height:1.3; }.poster-info p { margin:0; font-size:16px; line-height:1.5; word-break:keep-all; }
+.art { position:relative; display:flex; flex-direction:column; justify-content:space-between; padding:16px 20px; overflow:hidden; isolation:isolate; color:#f5e8b7; background:#204b40; }
+.art .caption,.art .place { display:flex; justify-content:space-between; gap:6px; font-weight:600; font-size:11px; position:relative; z-index:1; }
+.art .place { font-size:13px; }.artwork { position:absolute; inset:25px 18px; }.artwork svg { width:100%; height:100%; }
+.art.lisboa { background:#ad533b; color:#f7d9a6; }.art.transit { background:#506678; color:#edf3e9; }.art.gaudi { background:#dfc8a7; color:#63432d; }.art.mountain { background:#47636c; color:#e1eccf; }.art.coast { background:#476e81; color:#edf0d9; }
+.home-cols { display:grid; grid-template-columns:minmax(0,1.68fr) minmax(280px,1fr); gap:24px 32px; margin-top:32px; }
+.section-title { min-height:40px; margin-bottom:12px; }.section-title h2,.esec>h3 { font-size:22px; }
+.section-title .edit-day { margin-left:auto; }.section-title small { font-weight:400; }.timeline .section-title { justify-content:flex-start; gap:10px; }
+.record { border-top:1px solid var(--line); }.record:last-child { border-bottom:1px solid var(--line); }
+.record summary { display:grid; grid-template-columns:56px minmax(0,1fr) auto 9px; align-items:center; gap:12px; min-height:60px; padding:12px 3px; list-style:none; cursor:pointer; }
+.record summary::-webkit-details-marker { display:none; }.record summary:hover { background:#fafafa; }
+.record summary::after { content:''; width:6px; height:6px; border:solid #787878; border-width:0 1.5px 1.5px 0; transform:rotate(-45deg); }.record[open] summary::after { transform:rotate(45deg); }
+.record time,.db-table td:first-child { font-variant-numeric:tabular-nums; }.record time { font-size:14px; font-weight:600; color:var(--mute); }
+.record strong { font-size:16px; font-weight:600; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere; }
+.record .detail { margin:0 0 14px 71px; color:var(--mute); font-size:15px; }
+.badge,.city-tag,.pill,.tag,.plan { display:inline-flex; align-items:center; border-radius:0; padding:3px 9px; font:600 12px/1.4 Pretendard; background:var(--soft); color:#424242; white-space:nowrap; }
+.badge.ok,.badge.todo { border-left:2px solid #777; background:var(--soft); color:var(--ink); }.fact,.box { padding:16px; border:1px solid var(--line); border-radius:0; margin:0 0 8px; }.fact b { display:block; margin:4px 0; font-size:17px; }.fact p,.card-copy p { margin:0; font-size:13px; color:var(--mute); }.fact a,.map { font-size:14px; font-weight:600; }
+.db-tools { padding:8px 0 16px; flex-wrap:wrap; border-bottom:1px solid var(--line); }.db-tools .seg { margin:0; }.seg button[aria-pressed=true] { background:#fff; color:var(--ink); box-shadow:none; }
+.filters,.day-links,.docnav { display:flex; gap:6px; flex-wrap:wrap; }.filters button { border:1px solid var(--line); }.filters button[aria-pressed=true] { border-color:var(--ink); }
+.db-tools .seg { background:white; padding:0; gap:4px; }.db-table th { border-top:2px solid var(--ink); }
+.db-count { margin:16px 0 8px; font-size:13px; color:var(--mute); }
+.db-table { width:100%; border-collapse:collapse; text-align:left; }.db-table td,.db-table th { padding:15px 12px; border-bottom:1px solid var(--line); }.db-table th { background:var(--soft); color:var(--mute); font:600 13px Pretendard; }
+.db-table td { font-size:15px; }.db-table td:first-child { white-space:nowrap; }.db-table a { color:var(--ink); font-weight:600; text-decoration:none; }.db-table tbody tr { cursor:pointer; }.db-table tbody tr:hover,.db-table tr.current { background:#f7f7f7; }
+.gallery { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }.day-card { display:block; border:1px solid var(--line); border-radius:0; overflow:hidden; color:var(--ink); text-decoration:none; }.day-card:hover { border-color:var(--mute); }
+.day-card .art { height:144px; }.card-copy { padding:16px; }.card-copy h3 { font-size:20px; margin:6px 0; }.day-links { margin-top:24px; }
+.docnav { flex-wrap:nowrap; overflow:auto; padding:4px 0 16px; margin-bottom:20px; border-bottom:1px solid var(--line); }.docnav a { flex:none; }.vh { margin-bottom:24px; }
+.card,.ec,.tk,.oil,.warn,.box { border-radius:0; }.st.wait,.tk.hot .s span { color:var(--ink); }.oil { border-top:1px solid var(--line); }.tk.hot .s,.bar.h i { background:#ddd; }.cp,.ejump a { border-radius:0; }.code b { letter-spacing:0; }
+@media(min-width:741px) and (max-width:920px) { .nav-end small{display:none;} .wrap{padding-inline:28px;} }
+@media(max-width:740px) {
+  body { padding-bottom:82px; } .wrap { padding-inline:18px; } main.wrap { padding-block:20px 24px; }
+  .mast .wrap { min-height:60px; grid-template-columns:1fr auto; }.brand {font-size:20px;}.brandmark {width:28px;height:28px;}.nav-end small{display:none;}
+  .mainnav { position:fixed; z-index:5; bottom:0; left:0; right:0; justify-content:space-around; background:white; border-radius:0; border-top:1px solid var(--line); padding:7px 12px calc(7px + env(safe-area-inset-bottom)); }
+  .mainnav a { flex:1; }.mainnav a,.planner-trigger,.filters button,.seg button,.edit-day,.head-link,.day-links a,.docnav a,.ejump a,.cp { min-height:44px; }.mast .planner-trigger{min-height:44px;}
+  .heading { margin-bottom:16px; gap:8px; }.heading h1,.vh h2 { font-size:32px; }.heading p { font-size:13px; }.head-link,.edit-day { padding:8px 12px; font-size:13px; }
+  .poster { grid-template-columns:minmax(0,1fr) 68px; }.poster-info { padding:14px 16px; gap:3px; }.poster-info h2 { font-size:26px; }.poster-info small,.tiny,.section-title small { font-size:12px; }.poster-info p { font-size:15px; }.poster .art { padding:8px 5px; }.poster .artwork { inset:24px 4px; }.poster .art .caption,.poster .art .place { font-size:9px; }.poster .art span+span {display:none;}
+  .home-cols { grid-template-columns:minmax(0,1fr); gap:20px; margin-top:16px; }.section-title h2,.esec>h3 { font-size:20px; }.section-title{gap:6px;margin-bottom:8px;}
+  .record summary { grid-template-columns:40px minmax(0,1fr) auto 7px; gap:6px; padding:10px 1px; min-height:54px; }.record strong { font-size:15px; }.record time { font-size:13px; }.record .detail { margin-left:46px; }
+  .db-tools { gap:12px; }.filters { gap:4px; }.filters button { font-size:13px; padding:6px 11px; }.db-table td,.db-table th { padding:12px 4px; }.db-table :is(td,th):nth-child(n+4) { display:none; }.db-table td {font-size:14px;}.db-table td:first-child {font-size:13px;}
+  .gallery { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }.day-card .art { height:100px; padding:8px; }.day-card .artwork { inset:20px 8px; }.day-card .art :is(.caption,.place) { font-size:9px; }.card-copy { padding:12px; }.card-copy h3 {font-size:16px;}.card-copy p {font-size:12px;}
+  .cards,.tix,.eg {grid-template-columns:minmax(0,1fr);}
+}
+.ticket-band { margin:0 auto; padding-block:14px 0; }
+
+
+.gallery {align-items:start}
+.gallery-cover {display:block;background:var(--soft)}
+.gallery-cover img {display:block;width:100%;height:clamp(205px,26vw,355px);object-fit:cover;object-position:center 42%}
+.photo-credit {padding:0 16px 10px;display:grid;gap:3px;font-size:13px}
+.photo-credit a,.card-copy h3 a {color:var(--ink);text-underline-offset:3px}
+.photo-credit b {font-weight:600} .card-copy h3 a {text-decoration:none}
+.photo-embed {border-top:1px solid var(--line);font-size:13px}
+.photo-embed summary {padding:10px 16px;cursor:pointer}
+.photo-embed iframe {display:block;border:0;width:100%;height:460px}
+@media(max-width:540px){.gallery{grid-template-columns:1fr}.gallery-cover img{height:clamp(270px,86vw,410px)}.travel-day .art{height:68px}}
+.ig-search {display:flex;align-items:center;gap:12px;font-weight:600;margin:0 0 16px}
+.ig-search input {font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:9px 12px;width:min(350px,70%)}
+#ig-results {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px}
+#ig-results h3 {margin:12px 0} #ig-results h3 small {font-size:12px;color:var(--mute)}
+.ig-refs {margin:8px 0;color:var(--ink)} .ig-refs > summary {display:list-item;cursor:pointer;padding:7px 0;font-size:13px;font-weight:600}
+.place-links {padding:8px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.5}
+.place-links b {display:block} .place-links a {display:block;padding:5px 0;color:var(--ink);text-underline-offset:3px;overflow-wrap:anywhere}
+.travel-pick h3 { margin-top:4px; font-size:16px; }
+.travel-pick .pick-links { display:flex; flex-wrap:wrap; gap:0 14px; }
+.travel-pick .pick-links a { display:inline-flex; align-items:center; min-height:44px; }
+.booking-links { display:flex; justify-content:flex-end; }
+.booking-links a { display:inline-flex; align-items:center; gap:5px; min-height:44px; padding-inline:12px; color:var(--ink); font-size:13px; font-weight:600; text-decoration:none; }
+.booking-links a:last-child { padding-right:0; }
+.booking-links a:hover, .booking-links a:focus-visible { text-decoration:underline; text-underline-offset:3px; }
+.trip-pass {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:stretch;
+  border:1px solid var(--ink); background:white; color:var(--ink);
+}
+.trip-pass__label { display:grid; align-content:center; padding:10px 16px; background:var(--ink); color:white; font-size:13px; font-weight:700; line-height:1.05; }
+.trip-pass__people { display:flex; flex-direction:column; justify-content:center; gap:2px; padding:8px 20px; }
+.trip-pass__people small { font-size:12px; color:var(--mute); }
+.trip-pass__names { display:flex; gap:28px; }
+.trip-pass__name { display:inline-flex; align-items:baseline; gap:7px; white-space:nowrap; }
+.trip-pass__name b { font-size:24px; font-weight:700; line-height:1.25; }
+.trip-pass__name span { font-size:14px; font-weight:600; }
+.trip-pass__stub { display:grid; grid-template-columns:auto 64px; align-content:center; align-items:center; gap:0 20px; border-left:1px dashed #8a8a8a; padding:8px 20px; }
+.trip-pass__cities { font-size:18px; line-height:1.2; font-weight:700; }
+.trip-pass__dates { grid-column:1; grid-row:2; font-size:12px; color:var(--mute); font-variant-numeric:tabular-nums; }
+.trip-pass__bars { grid-row:1 / 3; grid-column:2; width:64px; height:30px; background:repeating-linear-gradient(90deg,#141414 0 2px,transparent 2px 3px,#141414 3px 4px,transparent 4px 7px,#141414 7px 11px,transparent 11px 13px,#141414 13px 14px,transparent 14px 16px); }
+@media(max-width:740px){
+  .ticket-band { padding-block:8px 0; }
+  .trip-pass__label { padding:8px; font-size:10px; }
+  .trip-pass__people { padding:6px 8px; gap:2px; }
+  .trip-pass__people small { font-size:11px; }
+  .trip-pass__names { gap:12px; }.trip-pass__name { flex-direction:column; align-items:flex-start; gap:0; line-height:1.2; }
+  .trip-pass__name b { font-size:17px; }.trip-pass__name span { font-size:12px; }
+  .trip-pass__stub { grid-template-columns:1fr; gap:2px; padding:6px 8px; }
+  .trip-pass__cities { font-size:14px; }.trip-pass__dates { font-size:10px; }
+  .trip-pass__bars { grid-column:1; grid-row:3; height:8px; width:100%; }
+}
+</style></main>
+
+<script src="trip-data.js"></script>
+<script src="trip-map.js"></script>
+<style>
+trip-weather { display:block; margin:16px 0 0; padding:12px 0; border-block:1px solid var(--line); }
+.weather-heading,.weather-place { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 14px; }
+.weather-heading h2 { font-size:16px; }
+.weather-heading a { margin-left:auto; font-size:12px; color:var(--mute); }
+.weather-place { margin-top:5px; font-size:14px; }
+.weather-place b { font-weight:600; }
+.weather-place button { border:0; background:none; padding:4px; text-decoration:underline; }
+</style>
+<script src="trip-weather.js"></script>
+<script src="place-posts.js"></script>
+
+<script src="planner.js" defer></script>
+<script>
+{
+const VIEWS=[['flights','항공'],['stays','숙소'],['tickets','티켓'],['instagram','인스타그램'],['eat','맛집'],['shop','쇼핑·기념품','쇼핑'],['prep','준비·비용','준비']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gm=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const DAYS=structuredClone(TRIP_DAYS);
+
+const bookingRefs = {};
+const FLIGHTS=[
+{h:'가는 편 · 12/17',st:['ok','발권 완료'],segs:[['00:05','인천 ICN','제1터미널','TK091 · 11시간 50분'],['05:55','이스탄불 IST','환승 3시간 15분',''],['09:10','이스탄불 IST','','TK1853 · 3시간 45분'],['10:55','바르셀로나 BCN','제1터미널','']],codes:[['항공사 예약번호(PNR)',bookingRefs.airline],['트립닷컴 예약번호',bookingRefs.tripCom]],note:'수하물 1인: 위탁 23kg 1개, 기내 8kg 1개, 개인 소지품 4kg 1개. 짐은 바르셀로나까지 바로 가요.'},
+{h:'바르셀로나 → 리스본 · 12/22',st:['todo','예약 전'],segs:[['15:50','바르셀로나 BCN','제1터미널','부엘링 추천 · 약 2시간'],['16:55','리스본 LIS','현지 시각, 1시간 늦어요','']],codes:[],note:'2명 기본 요금 ₩329,464 (11/17 조회). 위탁 수하물 포함 요금으로 비교하세요.'},
+{h:'오는 편 · 12/26~27',st:['ok','발권 완료'],segs:[['16:10','리스본 LIS','','TK1760'],['23:55','이스탄불 IST','환승 약 2시간 20분',''],['02:15','이스탄불 IST','12/27','TK90'],['18:20','인천 ICN','12/27 일요일','']],codes:[['고투게이트 주문번호',bookingRefs.gotogate]],note:'시각은 터키항공 평소 겨울 운항 기준이에요. PNR과 정확한 시각은 네이버 메일의 고투게이트 여정표로 확인하세요.'}
+];
+
+const STAYS=[
+{n:'호텔 재즈 바르셀로나',city:'bcn',in:['12/17 (목)','시간은 호텔에 확인'],out:['12/20 (일)','7시쯤 일찍 체크아웃'],nights:'3박',room:'더블룸',price:'₩597,664',code:bookingRefs.jazz,addr:'Carrer de Pelai 3, Barcelona',q:'Jazz Hotel Carrer de Pelai 3 Barcelona',tax:'도시세 약 ₩70,740 현장 결제',policy:'환불 불가',warn:true,extra:'전화 +34 935 52 96 96'},
+{n:'호텔 액추얼',city:'bcn',in:['12/20 (일)','14:00'],out:['12/22 (화)','12:00'],nights:'2박',room:'이코노미 더블/트윈',price:'₩287,735',code:bookingRefs.actual,addr:'Carrer del Rosselló 238, Barcelona',q:'Actual Hotel Rossello 238 Barcelona',tax:'관광세 약 ₩45,392 현장 결제',policy:'12/18 23:59(현지)까지 무료 취소, 12/19 50%, 12/20부터 환불 불가',warn:false,extra:'20일 아침 7시쯤 짐 먼저 맡기기'},
+{n:'우루 호시우 호텔',city:'lis',in:['12/22 (화)','15:00'],out:['12/26 (토)','12:00'],nights:'4박',room:'스탠다드 더블/트윈, 조식 불포함',price:'₩509,502',code:bookingRefs.rossio,addr:'Rua dos Sapateiros 213, Lisboa',q:'Ouro Rossio Hotel Rua dos Sapateiros 213 Lisboa',tax:'세금 약 ₩46,848 현장 결제',policy:'환불 불가',warn:true,extra:'투숙객은 호텔 레스토랑 30% 할인'}
+];
+
+const TICKETS=[
+{hot:true,d:'12/19',w:'토 21:00',t:'FC 바르셀로나 vs 레알 소시에다드',st:['ok','구매 완료'],sub:'라리가 17라운드 · 스포티파이 캄 노우',li:['좌석 2장, 1st Goal 구역, 정문(Acceso Principal)','얼리 액세스 2명: 19:00~19:30 E 게이트','관람자 정보를 경기 24시간 전까지 입력해야 티켓이 와요','티켓은 경기 24~3시간 전 앱·메일로 도착, 폰으로 보여 주기'],code:['구매번호',bookingRefs.match],q:'Spotify Camp Nou'},
+{d:'12/20',w:'일 07:40',t:'몬세라트·지로나 투어',st:['wait','예약 확인 필요'],sub:'투어펠리스 · 마이리얼트립',li:['그라시아 거리 70번지 샤넬 매장 앞 집결, 18:50 종료','2인 218,000원 · 검은 성모상 입장권 1인 €14 현장','3.5mm 유선 이어폰, 따뜻한 외투'],q:'Passeig de Gracia 70 Barcelona'},
+{d:'12/23',w:'수 09:00',t:'신트라 투어',st:['wait','예약 확인 필요'],sub:'아틀란틱 트립 · 마이리얼트립',li:['헤스타우라도레스 광장 망고 매장 앞, 19:00쯤 도착','2인 318,000원 · 입장권 1인 €32 현금 · 점심 €25~40','12월은 안개가 잦아 신트라 궁전으로 바뀔 수 있어요'],q:'Praca dos Restauradores Lisboa'},
+{d:'12/18',w:'금 07:50',t:'가우디 투어 (A 얼리버드)',st:['todo','예약 전'],sub:'아우라투어 · 마이리얼트립 · 6시간 · 소규모',li:['집결: 그라시아 거리 맥도날드 옆 (카사 바트요 건너편)','카사 바트요·밀라 외관, 카사 비센스 내부, 구엘 공원, 사그라다 파밀리아 외관','1인 67,000원(쿠폰가 57,600원~) + 현장 현금 1인 €55','예약 후 카카오톡 \'아우라투어\' 채널에 투어일·성함·인원·종류 보내기','30일 전 무료 취소, 19~7일 전 30%, 3일 전부터 환불 불가','3.5mm 유선 이어폰 지참'],q:'McDonalds Passeig de Gracia Barcelona'},
+{d:'12/18',w:'금 오후',t:'사그라다 파밀리아 내부 투어',st:['todo','예약 전'],sub:'아우라투어 · 마이리얼트립 · 1시간 · 최대 8명',li:['시작 시각은 입장권 시간에 맞춰 예약 확정 때 카카오톡으로 안내','1인 43,000원(쿠폰가 38,700원~) + 입장권 €26(대행) + 공인 가이드비 €10(현금)','입장 시간 앞뒤 15분만 입장 가능, 늦으면 노쇼 처리','모자·선글라스·노출 심한 옷은 입장이 막힐 수 있어요'],q:'Sagrada Familia'},
+{d:'12/18',w:'금 18:50',t:'고딕지구 야경 워킹투어',st:['todo','예약 전'],sub:'아우라투어 · 마이리얼트립 · 2시간 10분 · 소규모',li:['집결: 카탈루냐 광장 16 Movistar 매장 옆 (호텔 재즈에서 걸어서 3분)','1인 21,600원~(쿠폰가), 츄로스는 원하면 따로','정시 출발, 중간 합류는 안 돼요','귀중품은 숙소에 두고 편한 신발로'],q:'Placa de Catalunya 16 Barcelona'},
+{d:'12/19',w:'토 오전',t:'피카소 미술관',st:['todo','예약 필요'],sub:'보른 지구',li:['경기 날 오전 일정']},
+{d:'12/24',w:'목 저녁',t:'크리스마스이브 저녁',st:['todo','예약 필요'],sub:'리스본',li:['호텔 레스토랑 24·25일 영업 여부 먼저 문의']}
+];
+
+const CHECKS=[
+['지금 할 것',[
+['c1','바르셀로나 → 리스본 항공권 (12/22)','위탁 수하물 2개 포함으로'],
+['c2','몬지 투어(12/20)·신트라 투어(12/23) 예약 확인',''],
+['c3','가우디 투어 예약 (아우라투어 A 얼리버드, 12/18)','예약 후 카카오톡 아우라투어 채널에 정보 보내기'],
+['c3b','성당 내부 투어·야경 투어 예약 (아우라투어, 12/18)','성당 입장권이 있어야 진행돼서 빨리 확인'],
+['c4','피카소 미술관 예약 (12/19 오전)',''],
+['c4b','바르 카녜테 점심 예약 (12/19 13:30)',''],
+['c4e','카사 롤레아 예약 (12/17 저녁)',''],
+['c4c','산 파우 빛 축제 예매 (12/21 18:30)','elsllumsdesantpau.com'],
+['c4d','카사 밀라 예매 (12/22 09:00)','lapedrera.com'],
+['c5','크리스마스이브 저녁 식당 예약 (12/24)',''],
+['c6','고투게이트 여정표에서 12/26 시각·PNR 확인','네이버 메일'],
+['c7','인생네컷 사진관 위치 받아 두기','게시물에 댓글 달기']]],
+['출발 직전',[
+['c8','바르사 공식 앱 설치, 관람자 정보 입력','경기 24시간 전(12/18 21:00 현지)까지'],
+['c9','터키항공 앱에 PNR 등록, 온라인 체크인','출발 24시간 전부터'],
+['c9b','택스프리 서류 모아 두기','12/26 리스본 공항에서 짐 부치기 전에 세관 도장'],
+['c10','유로 현금 준비','12/18 가우디 투어 1인 €55 + 성당 가이드비 €10, 신트라 입장권 1인 €32는 현금만'],
+['c11','3.5mm 유선 이어폰 2개','가우디·몬지 투어 수신기용']]],
+['짐',[
+['c12','여권, 여권 사본',''],
+['c13','멀티어댑터 (유럽 C·F형)',''],
+['c14','따뜻한 외투, 우산','몬세라트·신트라는 바람이 세요'],
+['c15','편한 운동화','하루 1만 보 이상']]]
+];
+
+const SHOP={"souv": [["s1", "트러플 올리브오일, 무화과 발사믹 크림", "라 치나타", "bcn"], ["s2", "카렌듈라 비누, 고체 샴푸", "사바테르 형제 비누", "bcn"], ["s3", "에스파드리유", "라 마누알 알파르가테라", "bcn"], ["s4", "사그라다 파밀리아 모양 양초", "수비라 양초", "bcn"], ["s5", "뚜론(누가)", "토론스 비센스 · 엘 코르테 잉글레스 지하", "bcn"], ["s6", "이비자 꽃소금, 라비토스 로얄 무화과 초콜릿", "엘 코르테 잉글레스 지하", "bcn"], ["s7", "선물용 초콜릿", "초콜라테 아마트예르 · 부보", "bcn"], ["s8", "포텐시아토르 (마시는 영양제)", "약국: \"뽀뗀씨아또르 뽀르 파보르\"", "bcn"], ["s9", "지아자 산양유 크림, 셰크폰 콜라겐 크림", "프리모르", "bcn"], ["s10", "사봉 바디 스크럽, 러쉬 제품", "사봉 · 러쉬", "bcn"], ["s11", "카바·페네데스 화이트, 프리오랏 레드", "와인 가게 · 마트 · 공항", "bcn"], ["s12", "바르사 유니폼·굿즈", "캄 노우 공식 스토어 (12/19 경기 날)", "bcn"], ["s13", "정어리·생선 통조림 (예쁜 포장)", "콘세르베이라 드 리스보아 · 로자 다스 콘세르바스", "lis"], ["s14", "클라우스 포르투 비누", "시아두 매장", "lis"], ["s15", "아줄레주 타일·소품", "바이샤·알파마 가게", "lis"], ["s16", "포트와인, 진자(체리주)", "와인 가게 · 공항", "lis"], ["s17", "코르크 소품, 포르투갈 생활용품", "아 비다 포르투게자", "lis"]], "route": [["12/17 목", "고딕 지구", "사바테르 비누 → 수비라 양초 → 라 마누알 알파르가테라(아비뇨점)"], ["12/19 토", "보른 · 카탈루냐 광장", "라 마누알(몬카다점) → 라 치나타(보른점) → 부보 → 엘 코르테 잉글레스 지하 → 밤에 캄 노우 공식 스토어"], ["12/22 화", "그라시아 거리", "초콜라테 아마트예르 → 라 치나타(디푸타시오점) → 비센스 → 스페인 브랜드 매장 → 메르카도나(마요르카 135)"], ["12/22~25", "리스본 바이샤·시아두", "생선 통조림, 클라우스 포르투, 아줄레주, 아 비다 포르투게자"], ["12/26 토", "리스본 공항", "짐 부치기 전에 택스리펀 세관 도장 받기"]], "lis": [["콘세르베이라 드 리스보아", "1930년부터 이어 온 생선 통조림 가게", "레트로 포장 정어리·문어 통조림", "구글 지도에서 확인", "", "12/22~25", "일반 추천", "Conserveira de Lisboa"], ["로자 다스 콘세르바스", "포르투갈 통조림 브랜드를 모아 둔 가게", "브랜드별 통조림 비교, 선물 포장", "구글 지도에서 확인", "", "12/22~25", "일반 추천", "Loja das Conservas Lisboa"], ["클라우스 포르투", "포르투갈 비누 브랜드", "예쁜 종이 포장 비누, 핸드크림", "구글 지도에서 확인", "", "12/22~25", "일반 추천", "Claus Porto Chiado Lisboa"], ["아 비다 포르투게자", "포르투갈 옛 브랜드 생활용품 편집숍", "코르크 소품, 비누, 도자기, 문구", "구글 지도에서 확인", "", "12/22~25", "일반 추천", "A Vida Portuguesa Chiado"]], "brands": ["ZARA", "Mango", "Massimo Dutti", "Bershka", "Camper", "LOEWE", "Bimba y Lola", "Desigual"], "tax": [["매장에서", "여권을 보여 주고 택스프리 서류(DIVA)를 받아요. 영수증도 같이 챙기기."], ["바르셀로나 공항에선 안 해요", "12/22엔 리스본으로 가니 EU를 떠나는 게 아니에요. 스페인 공항 키오스크는 EU를 바로 떠날 때만 써요."], ["12/26 리스본 공항", "EU를 마지막으로 떠나는 곳이라 여기서 처리해요. 짐 부치기 전에 세관(Tax Free Customs)에 여권, 탑승권, 영수증, 서류, 산 물건을 보여 주고 도장을 받아요."], ["물건은 꺼낼 수 있게", "물건이 없으면 도장을 못 받아요. 위탁 수하물에 넣을 물건은 맨 위에."], ["기한", "구매한 달 + 3개월 안에 도장. 시간이 걸리니 공항엔 넉넉히."]]};
+const EAT={"food": [["분보 (고딕점)", "베트남 쌀국수 · 대성당 바로 앞", "소고기 쌀국수, 차가운 쌀국수 샐러드, 점심 메누 델 디아", "매일 11:00~23:30", "", "12/17 점심", "친구 추천", "Bun Bo Vietnam Gotic Barcelona", "asia"], ["카사 롤레아", "상그리아 회사의 타파스 바", "상그리아 5종(잔 €4.5~5, 병 €9~13), 가벼운 타파스", "매일 09:00~24:00", "", "12/17 저녁", "친구 추천 · 예약 추천", "Casa Lolea Barcelona", "tapas"], ["엘 글롭 가우디", "빠에야 · 사그라다 파밀리아 근처", "1인 빠에야, 먹물 빠에야, 이베리코 항정살, 양파 수프, 칼솟(겨울)", "월~금 08:00~24:00 · 토·일 12:00~24:00", "", "12/18 점심 대안", "친구 추천 · 인스타", "El Glop Gaudi Barcelona", "tapas"], ["바르 카녜테", "미슐랭 가이드 타파스 바", "코카 데 크리스탈(토마토 빵), 오징어 샌드위치, 해산물 타파스", "월~토 13:00~24:00", "일요일 휴무", "12/19 점심", "인스타 · 예약 권장", "Bar Canete Carrer de la Unio 17 Barcelona", "tapas"], ["시우다드 콘달", "꿀대구 · 비니투스와 같은 그룹", "꿀대구(바칼라오 알 알리올리 데 미엘), 계란 감자 Cabreaos, 클라라", "매일 09:00~01:00", "", "12/20 저녁", "친구 추천 · 인스타", "Ciutat Comtal Rambla de Catalunya 18 Barcelona", "tapas"], ["비니투스", "꿀대구 원조 맛집", "꿀대구, 감바스 알 아히요, 가지 튀김, 푸아그라 안심 몬타디토", "콘셀 데 센트점 매일 11:00~01:00", "", "12/20 대안", "친구 추천", "Vinitus Consell de Cent 333 Barcelona", "tapas"], ["라 플라우타 (람블라 데 카탈루냐점)", "같은 그룹 · 대기 짧은 편", "꿀대구, 푸아그라 소고기 타파스", "매일 09:00~01:00", "아리바우점은 일요일 휴무", "12/20 대안", "친구 추천", "La Flauta Rambla de Catalunya Barcelona", "tapas"], ["세르베세리아 카탈라나", "같은 그룹 · 호텔 액추얼 근처", "몬타디토, 타파스", "매일 09:00~01:00", "", "12/20 대안", "친구 추천", "Cerveseria Catalana Barcelona", "tapas"], ["안소이타 보데가", "같은 그룹", "타파스, 와인", "매일 12:00~24:00", "", "", "친구 추천", "Anxoita Bodega Barcelona", "tapas"], ["킴엣 & 킴엣", "몬타디토 · 포블섹(몬주익 아래)", "꿀+연어 몬타디토, 새우, 수제 맥주. 카운터 가까이 자리 잡기", "월~금 12:00~16:00 · 18:00~22:30", "토·일 휴무", "12/21 점심", "친구 추천 · 오픈 20분 전 줄", "Quimet & Quimet Barcelona", "tapas"], ["깐 마호", "바르셀로네타 해변 해산물", "먹물 빠에야(2인 이상), 문어, 가리비, 아귀", "일·화 13:00~16:30 · 수~토 13:00~22:30", "월요일 휴무 (12/21엔 못 가요)", "", "친구 추천", "Can Majo Barcelona", "tapas"], ["차오 페스카오", "해산물 전문", "새끼 오징어 튀김, 아귀 구이. 진열된 생물을 골라 조리법 선택", "매일 12:30~16:00 · 19:00~22:45", "", "", "친구 추천 · 오픈 20분 전 줄", "Chao Pescao Barcelona", "tapas"], ["피리네우 엔 보카", "이베리코 돼지고기 · 가성비", "메인 주문 시 스타터 1 + 사이드 2. 미트볼, 항정살(세크레토), 가스파초", "월~토 10:30~23:00", "일요일 휴무", "", "친구 추천", "Pirineu En Boca Barcelona", "tapas"], ["로칼 바", "친절한 타파스 바", "문어 요리 뿔뽀 강추, 빠에야는 비추", "매일 12:00~15:30 · 19:00~23:30", "", "", "친구 추천", "Lokal Bar Barcelona", "tapas"], ["보데가 젤리다", "카탈란 노포 · 현지인 아침", "메뉴 대부분 €3~5, 조리소 피칸테, 계란 프라이", "구글 지도에서 확인", "", "", "투어펠리스 인스타", "Bodega Gelida Barcelona", "tapas"], ["또르띠야 맛집 5곳", "현지인 추천", "Bar Galán · Colmado Wilmot · Bar Bocata · Bar Remedios · La Fonda de Pirenaicas", "가게마다 달라요", "", "", "투어펠리스 인스타", "tortilla Barcelona", "tapas"], ["첸지", "중국 식당 · 양 많고 저렴", "우육탕면(38번), 고기·야채 볶음밥(49번). 테이블 고추기름 넣기", "수~월 12:00~16:30 · 19:00~23:30", "화요일 휴무", "", "친구 추천", "Chen Ji Barcelona", "asia"], ["한식당 3곳", "한식 생각날 때", "하나식당 · 서울나들이 · 서울사람들", "구글 지도에서 확인", "", "", "친구 추천", "Korean restaurant Barcelona", "asia"], ["쵹 (chök)", "도넛·초콜릿", "피스타치오 가나슈 도넛. 크니까 하나 나눠 먹기", "매일 09:00~21:00 (카르메 3 / 라멜레레스 26)", "", "12/19 오전 보케리아 근처", "친구 추천", "chok Carrer del Carme 3 Barcelona", "sweet"], ["델라크렘", "젤라또", "과일 소르베 실패 없음. 작은 컵에 두 가지 맛", "엔릭 그라나도스점 월~수 09:30~21:30 · 목~일 ~00:30", "", "호텔 액추얼 근처", "친구 추천", "delaCrem Enric Granados 15 Barcelona", "sweet"]], "shops": [["사바테르 형제 비누", "삼대째 이어 온 천연 수제 비누 가게 (원래 향수 가게)", "카렌듈라 비누(피부 진정), 고체 샴푸. 무게로 €3~8", "월~토 10:00~20:30 · 일 12:00~18:00", "", "12/17 고딕 지구", "투어펠리스 · 친구 추천", "Sabater Hnos Placa Sant Felip Neri Barcelona"], ["수비라 양초", "1761년부터, 바르셀로나에서 가장 오래된 양초 가게", "사그라다 파밀리아 모양 양초", "구글 지도에서 확인", "", "12/17 고딕 지구", "친구 추천", "Cereria Subira Barcelona"], ["라 마누알 알파르가테라", "1940년대부터 이어 온 수제 에스파드리유", "€10대~€80~90. 금방 늘어나니 딱 맞게. 한국어 안내 가능", "보른점(몬카다 13) 매일 10:00~21:30 · 고딕점 월~토", "고딕점은 일요일 휴무", "12/19 피카소 미술관 거리", "투어펠리스 · 친구 추천", "La Manual Alpargatera Montcada 13 Barcelona"], ["라 치나타", "올리브 전문점", "트러플 올리브오일, 무화과 발사믹 크림, 올리브 화장품", "월~토 10:00~21:00 · 일 12:00~20:00", "", "12/19 보른 · 12/22 디푸타시오점", "투어펠리스 · 친구 추천", "La Chinata Passeig del Born 11 Barcelona"], ["부보 (Bubó)", "보른의 초콜릿 디저트 가게", "초콜릿, 케이크", "구글 지도에서 확인", "", "12/19 보른", "친구 추천", "Bubo Barcelona Caputxes"], ["엘 코르테 잉글레스", "카탈루냐 광장 백화점 · 지하 식품관", "이비자 꽃소금, 라비토스 로얄 무화과 초콜릿, 비센스 뚜론, 약국 코너", "월~토 09:00~21:00", "일요일 휴무", "12/19 오후 (호텔 재즈 옆)", "투어펠리스 · 친구 추천", "El Corte Ingles Placa de Catalunya Barcelona"], ["초콜라테 아마트예르", "카사 아마트예르의 초콜릿 가게", "선물용 초콜릿", "구글 지도에서 확인", "", "12/22 그라시아 거리", "친구 추천", "Chocolate Amatller Passeig de Gracia 41"], ["토론스 비센스", "1775년부터 이어 온 뚜론(누가)", "뚜론, 초콜릿, 콜라보 한정 맛", "지점마다 달라요", "", "12/22 그라시아 거리", "친구 추천", "Torrons Vicens Barcelona"], ["메르카도나", "스페인 국민 마트", "아래 마트 장보기 목록 참고", "지점마다 달라요", "대부분 일요일 휴무", "12/22 (마요르카 135점이 호텔 액추얼 근처)", "투어펠리스 · 친구 추천", "Mercadona Carrer de Mallorca 135 Barcelona"], ["사봉 · 러쉬", "바디 케어", "사봉 바디 스크럽·워시, 러쉬는 스페인이 세계에서 세 번째로 저렴", "구글 지도에서 확인", "", "", "친구 추천", "Sabon Barcelona"], ["칼파 · 핀자트", "가방", "칼파는 바르셀로나 보도블록 무늬 가죽 가방, 핀자트는 예술가 협업 가방(스페인의 프라이탁)", "구글 지도에서 확인", "", "", "친구 추천", "Calpa Barcelona"], ["프리모르 · 약국", "화장품·영양제", "지아자 산양유 크림, 셰크폰 콜라겐 크림. 약국에서 \"뽀뗀씨아또르 뽀르 파보르\"(20앰플 €10대 후반)", "구글 지도에서 확인", "", "", "친구 추천", "Primor Barcelona"]], "mart": [["m1", "Valor 카카오 분말 (Cacao a la Taza)", "츄러스 찍어 먹는 진한 초코"], ["m2", "하센다도 꿀국화차 (Manzanilla sabor Miel)", "메르카도나 것이 가장 달달"], ["m3", "땅콩·호두 초콜릿, 포켓 커피", "에스프레소 든 초콜릿"], ["m4", "올리브 바디 크림, 아르간 바디로션, 핸드크림", "€2대 보습템"], ["m5", "프로폴리스 스프레이", "목 아플 때"], ["m6", "해산물 통조림", ""], ["m7", "Nocilla, Cola Cao, Cacaolat", "스페인 초코잼·초코우유"], ["m8", "Torres 감자칩", "트러플·하몽 맛"], ["m9", "Damm Lemon, 환타 오렌지", "현지에서 마시기"], ["m10", "Deliplus 화장품", "샘플로 발색 보고 사기"], ["m11", "에그타르트, 착즙 오렌지주스", "빵·과일 코너, 현지에서 먹기"]], "oil": [["아르베키나", "Arbequina", "부드럽고 달콤, 과일 향. 쓴맛·매운맛이 적어 처음이면 이것", "샐러드, 빵"], ["피쿠알", "Picual", "쌉싸름하고 매운맛이 뚜렷, 풀·토마토 줄기 향. 보관성 좋음", "튀김, 볶음"], ["오히블랑카", "Hojiblanca", "쓴맛·매운맛 적당, 후추와 아몬드 향. 균형형", "생선, 샐러드, 파스타"], ["코르니카브라", "Cornicabra", "과일 향이 강하고 고소한 끝맛. 폴리페놀이 많아요", "구운 채소, 고기"]], "drink": ["상그리아", "카바 (카탈루냐 스파클링)", "띤또 데 베라노", "에스트레야·이네딧 맥주", "클라라 (맥주+레몬)", "리오하 와인", "오르차타", "베르뭇", "와인 사 가기: 화이트·스파클링은 페네데스, 레드는 프리오랏"], "markets": [["콘셉시오 시장", "Mercat de la Concepció · 아라고 313, 호텔 액추얼에서 가까운 동네 시장", "Mercat de la Concepcio Barcelona"], ["산 안토니 시장", "Mercat de Sant Antoni · 리모델링된 큰 동네 시장", "Mercat de Sant Antoni Barcelona"], ["엔칸츠 벼룩시장", "월·수·금·토 09:00~20:00, 무료. 거울 지붕이 사진 명소. 장물·바가지 주의 댓글이 있어요", "Mercat dels Encants Barcelona"]]};
+const COSTS=[['가는 편 항공 (트립닷컴)',1398400,'air'],['오는 편 항공 (고투게이트)',2357734,'air'],['호텔 재즈 3박',597664,'h'],['호텔 액추얼 2박',287735,'h'],['우루 호시우 4박',509502,'h']];
+const ONSITE=[['바르사 티켓 2장 + 얼리 액세스','€485 (카드 결제 완료)'],['호텔 재즈 도시세','약 ₩70,740'],['호텔 액추얼 관광세','약 ₩45,392'],['우루 호시우 세금','약 ₩46,848'],['가우디 투어 입장권·택시 (현금)','€110'],['성당 내부 투어 입장권 (대행, 사전 결제)','€52'],['성당 내부 투어 공인 가이드비 (현금)','€20'],['몬지 투어 성모상 입장권','€28'],['신트라 입장권 (현금)','€64']];
+
+const won=n=>'₩'+n.toLocaleString('ko-KR');
+const md=s=>{const [,m,d]=s.split('-');return (+m)+'/'+(+d)};
+
+const localDay = instant => {
+  // Use the trip's overnight city. On flight days use the arrival city after landing.
+  const time = instant.getTime();
+  const zone = time < Date.parse('2026-12-17T02:55:00Z') ? 'Asia/Seoul' :
+    time < Date.parse('2026-12-17T09:55:00Z') ? 'Europe/Istanbul' :
+    time < Date.parse('2026-12-22T16:55:00Z') ? 'Europe/Madrid' :
+    time < Date.parse('2026-12-26T20:55:00Z') ? 'Europe/Lisbon' :
+    time < Date.parse('2026-12-27T09:20:00Z') ? 'Europe/Istanbul' : 'Asia/Seoul';
+  return new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(instant);
+};
+const dateKey=()=>localDay(new Date());
+const last=DAYS[DAYS.length-1];
+const activeDay=()=>DAYS.find(d=>d.d===dateKey())||(dateKey()<DAYS[0].d?DAYS[0]:last);
+const dayNo=d=>String(DAYS.indexOf(d)+1).padStart(2,'0');
+const labels={ok:'예약 완료',todo:'확인 필요',star:'저장',new:'추천',move:'이동'};
+const displayTitle=d=>d.d==='2026-12-19'?'바르사 경기 날':d.title;
+const motif=d=>{
+  if(d.city==='air'||d.d.endsWith('-22')||d.d.endsWith('-26'))return ['transit','IN TRANSIT','ICN · BCN · LIS'];
+  if(d.d.endsWith('-19'))return ['pitch','MATCH DAY','CAMP NOU'];
+  if(d.d.endsWith('-20')||d.d.endsWith('-23'))return ['mountain','DAY TRIP',d.city==='lis'?'SINTRA':'MONTSERRAT'];
+  if(d.city==='lis')return ['lisboa','LISBOA','PORTUGAL'];
+  if(d.d.endsWith('-21'))return ['coast','MONTJUÏC','BARCELONA'];
+  return ['gaudi','BARCELONA','CATALUNYA'];
+};
+const drawings={
+  pitch:'<g fill="none" stroke="currentColor" stroke-width="2"><rect x="24" y="8" width="152" height="84" rx="2"/><path d="M100 8v84M24 29h23v42H24m152-42h-23v42h23M24 41h9v18h-9m152-18h-9v18h9"/><circle cx="100" cy="50" r="14"/></g><circle cx="100" cy="50" r="2" fill="currentColor"/>',
+  transit:'<g fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="100" cy="50" rx="52" ry="39"/><ellipse cx="100" cy="50" rx="25" ry="39"/><path d="M48 50h104M55 32h90M55 68h90M100 11v78M15 81Q60 80 117 41Q155 15 184 18" /></g><g fill="currentColor"><circle cx="15" cy="81" r="4"/><circle cx="184" cy="18" r="4"/></g>',
+  gaudi:'<g fill="none" stroke="currentColor" stroke-width="2">'+[24,76,128].map(x=>'<path d="M'+x+' 88V47q0-30 24-38q24 8 24 38v41z M'+(x+8)+' 88V48q0-23 16-30q16 7 16 30v40 M'+(x+16)+' 88V49q0-15 8-20q8 5 8 20v39"/>').join('')+'</g>',
+  lisboa:'<g fill="none" stroke="currentColor" stroke-width="1.8">'+[56,100,144].map(x=>[27,71].map(y=>'<g transform="translate('+x+' '+y+')"><rect x="-21" y="-21" width="42" height="42"/><path d="M0-18Q14-14 7-7Q16-14 18 0Q14 14 7 7Q14 16 0 18Q-14 14-7 7Q-16 14-18 0Q-14-14-7-7Q-14-16 0-18Z"/><circle r="3"/></g>').join('')).join('')+'</g>',
+  mountain:'<g fill="none" stroke="currentColor" stroke-width="2"><circle cx="145" cy="24" r="13"/><path d="M8 80l32-34 13 14 32-49 19 29 10-13 40 52 11-14 27 19M11 88l59-24 29 6 32-15 59 32M40 47l13 13 17-25M85 11l-8 33 10-5 18 24"/></g>',
+  coast:'<g fill="none" stroke="currentColor" stroke-width="2"><circle cx="101" cy="40" r="24"/>'+[51,60,69,78,87].map(y=>'<path d="M15 '+y+'q21-10 43 0t43 0t43 0t43 0"/>').join('')+'</g>'
+};
+const art=d=>{const [style,place,caption]=motif(d);return `<div class="art ${style}" aria-hidden="true"><div class="caption"><span>${d.city==='air'?'FLIGHT':d.city==='lis'?'LIS · PT':'BCN · ES'}</span><span>DEC 2026</span></div><div class="artwork"><svg viewBox="0 0 200 100" fill="none">${drawings[style]}</svg></div><div class="place"><span>${place}</span><span>NO. ${dayNo(d)}</span></div></div>`};
+const foldPlace = value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const instagramPlaces=PLACE_POSTS.map(([name,city,aliases,posts])=>({
+ name,city,posts,terms:[name,...aliases].map(foldPlace)
+}));
+function postLinks(place){
+ const dest=place.city==='lis'?'리스본':'바르셀로나';
+ const links=place.posts.map(([path,title])=>`<a href="https://www.instagram.com/${esc(path)}/" target="_blank" rel="noopener noreferrer">${esc(title)} ↗</a>`);
+ if(links.length<2){
+   const search='https://www.instagram.com/explore/search/keyword/?q='+encodeURIComponent(dest+' '+place.name);
+   links.push(`<a href="${esc(search)}" target="_blank" rel="noopener noreferrer">이 장소 인스타그램 검색 ↗</a>`);
+ }
+ return `<div class="place-links"><b>${esc(place.name)}</b><div>${links.join('')}</div></div>`;
+}
+function relatedPosts(...parts){
+ const context=parts.filter(Boolean).map(foldPlace);
+ const places=instagramPlaces.filter(p=>p.terms.some(term=>context.some(t=>t.includes(term))));
+ if(!places.length)return '';
+ return `<details class="ig-refs"><summary>인스타그램 참고 · ${places.length}곳</summary>${places.map(postLinks).join('')}</details>`;
+}
+const placeInput=document.getElementById('ig-query');
+function renderPlaceIndex(){
+ const phrase=foldPlace(placeInput.value.trim());
+ const entries=instagramPlaces.filter(p=>p.terms.some(term=>term.includes(phrase)));
+ document.getElementById('ig-results').innerHTML=['bcn','lis'].map(city=>{
+  const items=entries.filter(p=>p.city===city);
+  if(!items.length)return '';
+  return `<section><h3>${city==='bcn'?'바르셀로나·근교':'리스본·근교'} <small>${items.length}곳</small></h3>${items.map(postLinks).join('')}</section>`;
+ }).join('')||'<p>검색한 장소가 없어요.</p>';
+}
+placeInput.addEventListener('input',renderPlaceIndex);
+renderPlaceIndex();
+const savedGuides=[
+ ['바르셀로나',[
+ ['DgZ9ulMmC-s','고딕 지구 골목 사진 · sophie_mylittle.log'],['DdqbZTHgDTH','사그라다 파밀리아 야경 · yoasis0303'],['DgXK4yqERLB','12월 바르셀로나 마켓 · 투어펠리스'],['DgBZnwXkYt_','카사 바트요 크리스마스 조명 · 투어펠리스'],['DewNC38teiX','바르셀로나 인생네컷'],['De9JaAsCATs','바르셀로나 디저트 가게 모음']]],
+ ['리스본',[
+ ['DfcYuyKmvcD','리스본·신트라 여행 동선 · 햄토리'],['DY4ib1AjepF','리스본 맛집 모음 · 투어펠리스'],['Dau7CJUjI3e','비카·벨렝탑·상 조르즈 성 촬영 위치 · 바셀걸'],['DfR78u2jUPs','리스본 3일 코스 · 투어펠리스'],['DDOlbajzQPh','비카·포르타스 두 솔·벨렝탑 포토스팟 · 유심사'],['DLFBKaFPXCL','저장한 게시물 · 원문에서 확인'],['DHJFuAXCipf','리스본 추천 스팟 7곳 · 투어펠리스'],['DgE7zsSmwLC','리스본 4박 5일 · MOA']]]
+];
+document.getElementById('ig-saved').innerHTML=savedGuides.map(([city,links])=>`<details class="ig-refs"><summary>${city} 여행 게시물 모음 · ${links.length}개</summary><div class="place-links">${links.map(([id,name])=>`<a href="https://www.instagram.com/p/${id}/" target="_blank" rel="noopener noreferrer">${esc(name)} ↗</a>`).join('')}</div></details>`).join('');
+
+const crownBlogRows=[
+ {names:['리스보아 카드 수령처'],id:'224068996354',label:'왕관부부 · 리스보아 카드 수령 후기',official:['리스보아 카드 공식 안내','https://shop.visitlisboa.com/blogs/news/lisboa-card-f-a-q']},
+ {names:['비카 골목','비카 산책 뒤'],id:'224067018502',label:'왕관부부 · 비카 포토스팟과 주변 가게',official:['CARRIS 운행 공지','https://www.carris.pt/viaje/alteracoes-de-servico/']},
+ {names:['코메르시우 광장 강변','만테이가리아에서'],id:'224067012348',label:'왕관부부 · 강변 조깅과 아침 나타',official:['리스본 12월 일출','https://www.timeanddate.com/sun/portugal/lisbon?month=12&year=2026']}
+];
+function blogForStop(name) {
+ const ref=crownBlogRows.find(r=>r.names.some(n=>name.includes(n)));
+ if(!ref)return '';
+ return `<div class="pick-links"><a href="https://m.blog.naver.com/ssyywang/${ref.id}" target="_blank" rel="noopener noreferrer">${esc(ref.label)} ↗</a> · <a href="${esc(ref.official[1])}" target="_blank" rel="noopener noreferrer">${esc(ref.official[0])} ↗</a></div>`;
+}
+const row=([time,name,detail,tag,query],index)=>`<details class="record"><summary><time>${esc(time||'메모')}</time><strong>${esc(name)}</strong><span>${labels[tag]?`<span class="badge ${esc(tag)}">${labels[tag]}</span>`:''}</span></summary><div class="detail">${esc(detail||'여행 일정에 저장된 항목이에요.')} ${query?`<button type="button" class="route-jump" data-stop="${index}">이 장소로 길찾기</button>`:''}${blogForStop(name)}${relatedPosts(name,detail,query)}</div></details>`;
+const chip=d=>`<span class="city-tag ${d.city}">${esc(d.cityN)}</span>`;
+const dateLabel=d=>`12월 ${Number(d.d.slice(-2))}일 ${d.w}요일`;
+const groupLabel=d=>d.city==='air'?'이동일':d.d.endsWith('-22')?'도시 이동':d.cityN;
+const facts=d=>{
+ const ticket=TICKETS.filter(t=>t.d===md(d.d));
+ return `<div class="fact"><small>이날 숙소</small><b>${esc(d.stay)}</b><p>${esc((STAYS.find(s=>s.n.startsWith(d.stay))||{}).addr||groupLabel(d))}</p></div>`+
+ (d.d.endsWith('-19')?'<div class="fact"><small>구매한 티켓 · 입장 안내</small><b>19:00–19:30 · E 게이트</b><p>21:00 킥오프 · 스포티파이 캄 노우</p><a href="#tickets">티켓 보기 →</a></div>':ticket.length?`<div class="fact"><small>이날 예약 · ${ticket.length}건</small><b>${esc(ticket[0].t)}</b><p>${esc(ticket[0].st[1])}</p><a href="#tickets">예약 보기 →</a></div>`:'');
+};
+const crownPost='https://www.instagram.com/p/DRB-Z-uEzjt/';
+const lisbonPicks={
+ '2026-12-22':{
+   title:'첫날 밤, 호시우에서 강변까지',place:'Praça do Comércio, Lisboa',
+   note:'체크인 후 호시우 광장에서 아우구스타 거리를 따라 코메르시우 광장까지 걸어요. 윤경의 여행기에는 마켓 부스가 나오지만, 올해 호시우 마켓은 도착 전날인 12월 21일에 끝나요.',
+   links:[['윤경의 호시우 밤 산책','https://yklawyer.tistory.com/548683'],['리스본시 행사 일정','https://www.lisboa.pt/festas-de-natal/programacao']]},
+ '2026-12-23':{
+   title:'신트라 구시가지에서 피리키타',place:'Casa Piriquita, Sintra',
+   note:'투어에 구시가지 자유시간이 있다면 들러요. goooodhae가 맛본 베개 모양 페이스트리 트라베세이루와 작은 치즈 과자 케이자다를 하나씩 골라 둘이 나눠 먹기 좋아요.',
+   links:[['goooodhae의 신트라 시식 후기','https://goooodhae.tistory.com/5'],['피리키타 영업시간','https://piriquita.pt/pages/contactos']]},
+ '2026-12-24':{
+   title:'제로니무스 수도원 옆에서 따뜻한 나타',place:'Pastéis de Belém, Lisboa',
+   note:'벨렝에서 수도원 외관을 보고 파스테이스 드 벨렝에 들러요. 왕관부부와 Work Traver가 모두 소개한 집이에요. 매장 공식 안내상 12월 24일은 19시에 닫으니 기존 벨렝 오전 일정과 잘 맞아요.',
+   links:[['왕관부부 인스타그램',crownPost],['Work Traver의 방문 후기','https://bisu91.tistory.com/entry/369'],['매장 영업시간','https://pasteisdebelem.pt/en/contact/']]},
+ '2026-12-25':{
+   title:'알파마에서 둘이 사진 찍는 오전',place:'Miradouro das Portas do Sol, Lisboa',
+   note:'왕관부부가 꼽은 산타 루지아와 포르타스 두 솔을 이어 걸어요. 첫 전망대에서는 푸른 타일 벽 앞에서 서로를 찍고, 두 번째에서는 붉은 지붕과 테주강을 한 프레임에 담아 보세요. 날씨가 좋고 더 걷고 싶으면 그라사 전망대까지 이어져요.',
+   links:[['왕관부부의 리스본 아홉 곳',crownPost]]},
+ '2026-12-26':{
+   title:'체크아웃 전, 상 조르즈 성',place:'Castelo de São Jorge, Lisboa',
+   note:'왕관부부가 고른 성을 출국일 첫 코스로 두었어요. 공식 일정상 24·25일은 휴관이고 26일은 겨울 개장 시각이 09:00예요. 성벽 전망을 먼저 보고 정오 체크아웃에 맞춰 호텔로 돌아와요.',
+   links:[['왕관부부 인스타그램',crownPost],['성 공식 운영시간','https://castelodesaojorge.pt/en/information/useful-information/']]}
+};
+function lisbonRecommendation(date){
+ const pick=lisbonPicks[date];
+ if(!pick)return '';
+ const links=[...pick.links,['Google 지도 길찾기','https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(pick.place)]];
+ return `<section class="fact travel-pick"><small>한국어 여행 후기</small><h3>${esc(pick.title)}</h3><p>${esc(pick.note)}</p><div class="pick-links">${links.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join('')}</div>${relatedPosts(pick.title,pick.note,pick.place)}</section>`;
+}
+const itinerarySection=d=>`<div class="home-cols route-layout"><trip-route></trip-route><div class="timeline"><div class="section-title"><h2>시간대별 일정</h2><small>${d.items.length}개</small><button type="button" class="edit-day" data-edit-day="${d.d}">이날 일정 편집</button></div>${d.items.length?d.items.map(row).join(''):'<p>등록된 일정이 없어요. 여행 플래너에서 일정을 추가할 수 있어요.</p>'}</div><aside><div class="section-title"><h2>이날 챙길 것</h2></div>${facts(d)}${lisbonRecommendation(d.d)}</aside></div>`;
+const poster=d=>`<div class="poster"><div class="poster-info"><small>${dateLabel(d)} · ${esc(d.cityN)}</small><h2>${esc(displayTitle(d))}</h2><p>${esc(d.edited?(d.items.length ? d.items.slice(0,2).map(item=>[item[0],item[1]].filter(Boolean).join(' ')).join(' · ') : '아직 일정이 없어요. 여행 플래너에서 추가해 보세요.') : d.d.endsWith('-19')?'18:45 캄 노우 E 게이트 도착 · 19:00 얼리 액세스 · 21:00 킥오프':d.sum)}</p></div>${art(d)}</div>`;
+const dayHref=d=>'#day/'+d.d;
+const renderHome=(d,isDetail=false)=>{
+ const current=dateKey(),pre=current<DAYS[0].d,post=current>last.d;
+ const title=isDetail?'날짜별 일정':pre?'출발 준비':post?'여행 돌아보기':'오늘의 여행';
+ const idx=DAYS.indexOf(d);
+ document.getElementById('v-home').innerHTML=`<div class="heading"><h1>${title}</h1><a class="head-link" href="#database">전체 일정 →</a></div>${poster(d)}<trip-weather data-date="${d.d}" data-city="${esc(d.city)}"></trip-weather>${itinerarySection(d)}${isDetail?`<nav class="day-links" aria-label="인접 날짜">${idx>0?`<a href="${dayHref(DAYS[idx-1])}">← 이전 날</a>`:''}${idx<DAYS.length-1?`<a href="${dayHref(DAYS[idx+1])}">다음 날 →</a>`:''}</nav>`:''}`;
+ document.querySelector('#v-home trip-route').setDay(d,dateKey);
+};
+document.getElementById('v-home').addEventListener('click',e=>{
+ const button=e.target.closest('[data-stop]');
+ if(button)document.querySelector('#v-home trip-route').selectItem(Number(button.dataset.stop));
+});
+let dbMode=store.get('trip-db-mode','list')==='gallery'?'gallery':'list', filter='all';
+const db=document.getElementById('v-database');
+const galleryPhotos = {
+ "2026-12-17": [
+  "DgZ9ulMmC-s",
+  1,
+  "sophie_mylittle.log",
+  "고딕 지구 · 비스베 다리",
+  "다리 아래 골목에 서서 아치와 인물을 함께 담은 사진"
+ ],
+ "2026-12-18": [
+  "DdqbZTHgDTH",
+  1,
+  "yoasis0303",
+  "사그라다 파밀리아",
+  "밤에 조명이 켜진 성당 첨탑 앞에서 찍은 인물 사진"
+ ],
+ "2026-12-19": [
+  "DaaSESrE_Wi",
+  16,
+  "ji22_ae",
+  "보케리아 시장",
+  "과일 가판대 앞에서 여행자 두 명이 거울에 비친 모습을 함께 찍은 사진"
+ ],
+ "2026-12-20": [
+  "DaaSESrE_Wi",
+  11,
+  "ji22_ae",
+  "그라시아 거리 · 카사 밀라 앞",
+  "그라시아 거리에 서서 카사 밀라의 곡선 외벽을 배경으로 찍은 사진"
+ ],
+ "2026-12-21": [
+  "DghgcLXkzkI",
+  13,
+  "ara_spring",
+  "산 파우 모데르니스모 건축 단지",
+  "산 파우의 큰 창을 등지고 여행자가 벤치에 앉아 찍은 사진"
+ ],
+ "2026-12-22": [
+  "Dau7CJUjI3e",
+  2,
+  "barcel_girl",
+  "바이샤 인근 · 비카 골목",
+  "노란 푸니쿨라 옆에 선 여행자와 양쪽의 리스본 골목 건물"
+ ],
+ "2026-12-23": [
+  "DfcYuyKmvcD",
+  4,
+  "hyem.tori",
+  "신트라 · 구시가지 전망",
+  "신트라 당일치기 후기에서 여행자가 테라스에 앉아 구시가지를 바라보는 사진"
+ ],
+ "2026-12-24": [
+  "DRB-Z-uEzjt",
+  6,
+  "crown.couple_wk",
+  "벨렝 · 제로니무스 수도원",
+  "수도원의 아치가 보이는 회랑에서 나란히 팔을 두른 여행자 두 사람"
+ ],
+ "2026-12-25": [
+  "Dau7CJUjI3e",
+  10,
+  "barcel_girl",
+  "알파마 · 산타 루지아 전망대",
+  "전망대의 푸른 타일과 꽃 아래에서 촬영한 두 여행자"
+ ],
+ "2026-12-26": [
+  "Dau7CJUjI3e",
+  4,
+  "barcel_girl",
+  "상 조르즈 성",
+  "낮은 햇빛이 비치는 성벽 옆에서 찍은 인물 사진"
+ ]
+};
+function galleryCard(day){
+ const photo=galleryPhotos[day.d];
+ const info=`<div class="card-copy"><small>12월 ${Number(day.d.slice(-2))}일 ${esc(day.w)}요일 · ${esc(day.cityN)}</small><h3><a href="${dayHref(day)}">${esc(displayTitle(day))}</a></h3></div>`;
+ if(!photo)return `<article class="day-card travel-day">${art(day)}${info}</article>`;
+ const [code,slide,author,place,alt]=photo;
+ const post='https://www.instagram.com/p/'+code+'/';
+ return `<article class="day-card photo-day"><a class="gallery-cover" href="${dayHref(day)}"><img src="gallery/${day.d}.webp" alt="${esc(alt)}" loading="lazy" decoding="async"></a>${info}<div class="photo-credit"><b>${esc(place)}</b><a href="${post}?img_index=${slide}" target="_blank" rel="noopener noreferrer">사진 @${esc(author)} ↗</a></div><details class="photo-embed" data-post="${code}"><summary>인스타그램 원문 미리보기</summary></details></article>`;
+}
+function loadPostPreview(event){
+ const box=event.target;
+ if(!box.matches?.('.photo-embed') || !box.open || box.querySelector('iframe'))return;
+ const frame=document.createElement('iframe');frame.title='인스타그램 게시물';frame.loading='lazy';frame.src='https://www.instagram.com/p/'+box.dataset.post+'/embed/';box.append(frame);
+}
+document.addEventListener('toggle',loadPostPreview,true);
+const renderDB=()=>{
+ const days=DAYS.filter(d=>filter==='all'||d.city===filter);
+ const list=`<table class="db-table"><thead><tr><th>날짜</th><th>일정 이름</th><th>도시</th><th>숙소</th><th>일정 수</th></tr></thead><tbody>${days.map(d=>`<tr class="${d.d===dateKey()?'current':''}"><td>${md(d.d)} (${d.w})</td><td><a href="${dayHref(d)}">${esc(displayTitle(d))}</a></td><td>${chip(d)}</td><td>${esc(d.stay)}</td><td>${d.items.length}개</td></tr>`).join('')}</tbody></table>`;
+ db.innerHTML=`<div class="heading"><div><h1>전체 일정</h1><p>2026년 12월 16일–27일 &nbsp;·&nbsp; 바르셀로나 5박 · 리스본 4박</p></div></div><div class="db-tools"><div class="seg" aria-label="보기 방식">${[['list','목록'],['gallery','갤러리']].map(([k,l])=>`<button data-mode="${k}" aria-pressed="${dbMode===k}">${l}</button>`).join('')}</div><div class="filters" aria-label="도시 필터">${[['all','전체'],['bcn','바르셀로나'],['lis','리스본'],['air','출국·귀국']].map(([k,l])=>`<button data-filter="${k}" aria-pressed="${filter===k}">${l}</button>`).join('')}</div></div><p class="db-count">총 ${days.length}일</p>${dbMode==='gallery'?`<div class="gallery">${days.map(galleryCard).join('')}</div>`:list}`;
+};
+db.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){const link=e.target.closest('tbody tr')?.querySelector('a');if(link&&!e.target.closest('a'))location.hash=link.hash;return}if(b.dataset.mode){dbMode=b.dataset.mode;store.set('trip-db-mode',dbMode);history.replaceState(null,'',dbMode==='gallery'?'#gallery':'#database')}if(b.dataset.filter)filter=b.dataset.filter;renderDB();db.querySelector(b.dataset.mode?'[data-mode="'+dbMode+'"]':'[data-filter="'+filter+'"]').focus()});
+const docs=VIEWS;
+const docnav=document.getElementById('docnav');
+docnav.innerHTML=docs.map(([k,l])=>`<a href="#${k}">${esc(l)}</a>`).join('');
+const show=()=>{
+ const hash=location.hash.slice(1);const detail=hash.startsWith('day/')&&DAYS.find(d=>d.d===hash.slice(4));
+ const doc=docs.some(([k])=>k===hash);
+ if(hash==='gallery')dbMode='gallery';
+ const view=doc?hash:['database','schedule','gallery'].includes(hash)?'database':'home';
+ document.querySelectorAll('.view').forEach(el=>el.classList.toggle('on',el.id==='v-'+view));
+ document.querySelectorAll('.mainnav a').forEach(a=>a.setAttribute('aria-current',a.dataset.section===(doc?'docs':detail?'database':view)?'page':'false'));
+ docnav.hidden=!doc;docnav.querySelectorAll('a').forEach(a=>a.setAttribute('aria-current',a.hash===location.hash?'page':'false'));
+ if(view==='home')renderHome(detail||activeDay(),Boolean(detail));
+ if(view==='database')renderDB();
+ window.scrollTo(0,0);
+};
+window.addEventListener('hashchange',show);
+let shownDate=dateKey();
+const refreshDate=()=>{const next=dateKey();if(next!==shownDate){shownDate=next;show()}};
+window.addEventListener('focus',refreshDate);document.addEventListener('visibilitychange',refreshDate);setInterval(refreshDate,30000);
+
+/* copy */
+const codeRow=(l,v)=>v ? `<div class="code"><span>${esc(l)}</span><b>${esc(v)}</b><button class="cp" data-c="${esc(v)}">복사</button></div>` : '';
+document.addEventListener('click',e=>{const b=e.target.closest('.cp');if(!b)return;const t=b.dataset.c;Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>{b.textContent='복사됨'},()=>{b.textContent='길게 눌러 복사'}).finally(()=>setTimeout(()=>{b.textContent='복사'},1600))});
+
+/* flights */
+document.getElementById('flights').innerHTML=FLIGHTS.map(f=>`<article class="card"><div class="chead"><b>${esc(f.h)}</b><span class="st ${f.st[0]}">${esc(f.st[1])}</span></div><div class="cbody"><div class="fl">${f.segs.map((s,i)=>`<div style="display:grid;grid-template-rows:auto 1fr"><span class="dot"></span>${i<f.segs.length-1?'<span class="rail"></span>':''}</div><div><div class="t">${esc(s[0])}<small>${esc(s[1])}</small></div><div class="a">${esc(s[2])}</div>${s[3]?`<div class="seg">${esc(s[3])}</div>`:''}</div>`).join('')}</div><p class="note">${esc(f.note)}</p>${f.codes.some(([,value])=>value)?`<div class="codes">${f.codes.map(c=>codeRow(c[0],c[1])).join('')}</div>`:''}</div></article>`).join('');
+
+/* stays */
+document.getElementById('stays').innerHTML=STAYS.map(s=>`<article class="card"><div class="chead"><span class="pill ${s.city}">${s.city==='lis'?'리스본':'바르셀로나'} · ${esc(s.nights)}</span><span class="st ok">예약 확정</span></div><div class="cbody"><h3 style="font-size:21px">${esc(s.n)}</h3><p class="note" style="margin-top:4px">${esc(s.room)}</p><div class="io"><div><span>체크인</span><b>${esc(s.in[0])}</b><br>${esc(s.in[1])}</div><div><span>체크아웃</span><b>${esc(s.out[0])}</b><br>${esc(s.out[1])}</div></div><p style="margin:0">${esc(s.addr)} · <a class="map" href="${gm(s.q)}" target="_blank" rel="noopener">지도 열기</a></p><p class="note">${esc(s.tax)} · ${esc(s.extra)}</p>${relatedPosts(s.n,s.q)}<p class="${s.warn?'warn':'note'}">${esc(s.policy)}</p><div class="codes">${codeRow('아고다 예약번호',s.code)}<div class="code"><span>결제 금액</span><b>${esc(s.price)}</b><span></span></div></div></div></article>`).join('');
+
+/* tickets */
+document.getElementById('tickets').innerHTML=TICKETS.map(k=>`<article class="tk${k.hot?' hot':''}"><div class="m"><span class="st ${k.st[0]}">${esc(k.st[1])}</span><h3>${esc(k.t)}</h3><p class="note" style="margin:0">${esc(k.sub)}</p>${relatedPosts(k.t,k.sub,k.q)}<ul>${k.li.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${k.code?.[1]?`<div class="codes">${codeRow(k.code[0],k.code[1])}</div>`:''}${k.q?`<p style="margin:10px 0 0"><a class="map" href="${gm(k.q)}" target="_blank" rel="noopener">지도 열기</a></p>`:''}</div><div class="s"><b>${esc(k.d)}</b><span>${esc(k.w)}</span></div></article>`).join('');
+
+/* checklist */
+const done=store.get('trip-checks',{});
+const ck=document.getElementById('checks');
+ck.innerHTML=CHECKS.map(([g,list])=>`<div class="grp"><h3>${esc(g)}</h3>${list.map(([id,t,s])=>`<label class="chk"><input type="checkbox" id="${id}" ${done[id]?'checked':''}><span>${esc(t)}${s?`<small>${esc(s)}</small>`:''}</span></label>`).join('')}</div>`).join('');
+const total=CHECKS.reduce((a,g)=>a+g[1].length,0);
+const prog=()=>{const n=Object.values(done).filter(Boolean).length;document.getElementById('progt').textContent=n+' / '+total+' 완료';document.getElementById('progbar').style.width=(n/total*100)+'%'};
+ck.addEventListener('change',e=>{done[e.target.id]=e.target.checked;store.set('trip-checks',done);prog()});
+prog();
+
+/* costs */
+const max=Math.max(...COSTS.map(c=>c[1]));
+document.getElementById('bars').innerHTML=COSTS.map(([l,v,k])=>`<div class="bar${k==='h'?' h':''}"><span>${esc(l.replace(/ \(.+\)/,''))}</span><i style="width:${(v/max*100).toFixed(1)}%"></i><b>${won(v)}</b></div>`).join('');
+const sum=COSTS.reduce((a,c)=>a+c[1],0);
+document.getElementById('costs').innerHTML=`<tr><th>항목</th><th style="text-align:right">2인</th><th style="text-align:right">1인</th></tr>`+COSTS.map(([l,v])=>`<tr><td>${esc(l)}</td><td class="n">${won(v)}</td><td class="n">${won(Math.round(v/2))}</td></tr>`).join('')+`<tr class="sum"><td>합계 (원화)</td><td class="n">${won(sum)}</td><td class="n">${won(Math.round(sum/2))}</td></tr>`;
+document.getElementById('onsite').innerHTML=`<tr><th>항목</th><th style="text-align:right">금액</th></tr>`+ONSITE.map(([l,v])=>`<tr><td>${esc(l)}</td><td class="n">${esc(v)}</td></tr>`).join('');
+
+/* eat */
+{
+window.ecard=(r)=>{const [n,ko,mn,hr,cl,plan,src,q]=r;return `<article class="ec">${plan?`<span class="plan">${esc(plan)}</span>`:''}<h4>${esc(n)}</h4><p class="ko">${esc(ko)}</p><p class="mn">${esc(mn)}</p><p class="hr">${esc(hr)}</p>${cl?`<p class="cl">${esc(cl)}</p>`:''}${relatedPosts(n,mn,q)}<div class="ft"><span>${esc(src)}</span><a class="map" href="${gm(q)}" target="_blank" rel="noopener">지도 열기</a></div></article>`};
+document.getElementById('eat-food').innerHTML=EAT.food.filter(r=>r[8]!=='sweet').map(r=>ecard(r)).join('');
+document.getElementById('eat-sweet').innerHTML=EAT.food.filter(r=>r[8]==='sweet').map(r=>ecard(r)).join('');
+document.getElementById('eat-shop').innerHTML=EAT.shops.map(r=>ecard(r)).join('');
+window.SHOPGOT=window.SHOPGOT||store.get('trip-shop',{});const got=window.SHOPGOT;
+const mart=document.getElementById('eat-mart');
+mart.innerHTML=EAT.mart.map(([id,t,s])=>`<label class="chk"><input type="checkbox" data-m="${id}" ${got[id]?'checked':''}><span>${esc(t)}${s?`<small>${esc(s)}</small>`:''}</span></label>`).join('');
+mart.addEventListener('change',e=>{got[e.target.dataset.m]=e.target.checked;store.set('trip-shop',got)});
+document.getElementById('eat-oil').innerHTML=EAT.oil.map(([k,en,d,use])=>`<div class="oil"><b>${esc(k)}</b><i>${esc(en)}</i><p>${esc(d)}</p><small>어울리는 요리: ${esc(use)}</small></div>`).join('');
+document.getElementById('eat-drink').innerHTML=EAT.drink.map(d=>`<span>${esc(d)}</span>`).join('');
+document.getElementById('eat-market').innerHTML=EAT.markets.map(([n,d,q])=>`<article class="ec"><h4>${esc(n)}</h4><p class="mn">${esc(d)}</p>${relatedPosts(n,q)}<div class="ft"><span>${esc(n==='엔칸츠 벼룩시장'||n==='콘셉시오 시장'?'투어펠리스 인스타':'')}</span><a class="map" href="${gm(q)}" target="_blank" rel="noopener">지도 열기</a></div></article>`).join('');
+document.querySelector('#v-eat .ejump').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth',block:'start'})});
+}
+
+/* shop */
+{
+window.SHOPGOT=window.SHOPGOT||store.get('trip-shop',{});const got=window.SHOPGOT;
+const row=([id,t,w])=>`<label class="chk"><input type="checkbox" data-m="${id}" ${got[id]?'checked':''}><span>${esc(t)}<small>${esc(w)}</small></span></label>`;
+document.getElementById('shop-bcn').innerHTML=SHOP.souv.filter(x=>x[3]==='bcn').map(row).join('');
+document.getElementById('shop-lis').innerHTML=SHOP.souv.filter(x=>x[3]==='lis').map(row).join('');
+const cnt=()=>{document.getElementById('shop-n').textContent=SHOP.souv.filter(x=>got[x[0]]).length+' / '+SHOP.souv.length};
+document.getElementById('s-list').addEventListener('change',e=>{got[e.target.dataset.m]=e.target.checked;store.set('trip-shop',got);cnt()});cnt();
+document.getElementById('shop-route').innerHTML=SHOP.route.map(([d,a,p])=>`<div><span>${esc(d)}</span><b>${esc(a)}</b><p>${esc(p)}</p></div>`).join('');
+document.getElementById('shop-brands').innerHTML=SHOP.brands.map(b=>`<span>${esc(b)}</span>`).join('');
+document.getElementById('shop-lis-shops').innerHTML=SHOP.lis.map(r=>ecard(r)).join('');
+document.getElementById('shop-tax').innerHTML=SHOP.tax.map(([h,t])=>`<li><b>${esc(h)}</b>${esc(t)}</li>`).join('');
+document.querySelector('#v-shop .ejump').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth',block:'start'})});
+}
+
+window.tripPlannerView = {
+  getDate() {
+    const selected = location.hash.slice(5);
+    return (DAYS.find(day => location.hash.startsWith('#day/') && day.d === selected) || activeDay()).d;
+  },
+  today: dateKey,
+  setItems(changes) {
+    DAYS.forEach((day, index) => {
+      const updated = changes[day.d];
+      day.edited = Boolean(updated);
+      day.items = updated || TRIP_DAYS[index].items;
+    });
+    show();
+  }
+};
+show();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+const TRIP_DAYS=[
+{d:'2026-12-16',w:'수',city:'air',cityN:'출국',title:'인천 출국',stay:'기내 1박',sum:'밤 9시까지 인천공항 T1. 이스탄불을 거쳐 바르셀로나로 가요.',items:[
+['21:00','인천공항 제1터미널 도착','터키항공 카운터에서 수속. 위탁 수하물 1인 23kg 1개','move','Incheon International Airport Terminal 1','ICN'],
+]},
+{d:'2026-12-17',w:'목',city:'bcn',cityN:'바르셀로나',title:'도착, 고딕·보른 지구',stay:'호텔 재즈',sum:'이스탄불 3시간 15분 환승 뒤 오전에 도착해요. 짐은 바르셀로나에서 찾아요.',items:[
+['00:05','TK091 인천 → 이스탄불 출발','인천 현지 시각','ok','Incheon International Airport Terminal 1','ICN'],
+['05:55','이스탄불 도착 → 09:10 TK1853 환승','','move','Istanbul Airport IST','IST'],
+['10:55','바르셀로나 공항 T1 도착','공항버스 타고 대학 광장(Pl. Universitat) 하차, 호텔까지 걸어서 몇 분','move','Barcelona El Prat Terminal 1'],
+['12:30','호텔 재즈에 짐 맡기기','체크인 전이라 짐만 맡겨요','ok','Jazz Hotel Carrer de Pelai 3 Barcelona'],
+['13:00','점심: 분보 쌀국수 (대성당 앞)','밤 비행기 뒤 따뜻한 국물로. 매일 11:00~23:30','new','Bun Bo Vietnam Gotic Barcelona'],
+['14:00','고딕 지구, 바르셀로나 대성당','대성당 앞 산타 류시아 크리스마스 마켓. 근처 사바테르 수제 비누(산 펠립 네리 광장), 수비라 양초(1761년)도 들르기','', 'Catedral de Barcelona'],
+['15:30','추로스: 추레리아 라이에타나·마누엘 산 로만','대성당 옆 비아 라이에타나 거리','star','Via Laietana 46 Barcelona churreria'],
+['16:30','보른 지구, 산타 마리아 델 마르 성당','존 케이크(Assaonadors 29) 치즈케이크, 펑키 베이커스(Passeig del Born 10)','star','Santa Maria del Mar Barcelona'],
+['저녁','산 자우메 광장 크리스마스 프로젝션 → 카사 롤레아 상그리아·타파스','시청 건물에 비추는 크리스마스 영상(11/26~1/5). 카사 롤레아는 상그리아 5종, 예약 추천. 밤 비행기를 타고 왔으니 일찍 쉬기','new','Placa de Sant Jaume Barcelona']]},
+{d:'2026-12-18',w:'금',city:'bcn',cityN:'바르셀로나',title:'가우디 데이',stay:'호텔 재즈',sum:'아침 7시 50분부터 밤 9시까지 아우라투어 세 개를 이어서 가우디 5작품, 성당 내부, 고딕지구 야경까지 봐요.',items:[
+['07:50','가우디 투어 집결: 그라시아 거리 맥도날드 옆','카사 바트요 건너편, 메트로 L3 Passeig de Gràcia역. 호텔 재즈에서 걸어서 15분','todo','McDonalds Passeig de Gracia Barcelona'],
+['오전','카사 바트요·카사 밀라 외관 → 카사 비센스 내부 → 구엘 공원','현장 현금 1인 €55 (카사 비센스 €22, 구엘 공원 €18, 택시 €15)','todo','Casa Vicens Barcelona'],
+['13:50','사그라다 파밀리아 외관 설명 후 투어 종료','성당 앞에서 해산. 교통 사정에 따라 조금 늦어질 수 있어요','', 'Sagrada Familia'],
+['점심','KFC 가우디점 (Av. de Gaudí 2)','성당을 바로 앞에서 보며 먹는 곳. 광장의 크리스마스 마켓(12/23까지)도 구경. 든든하게 먹으려면 엘 글롭 가우디(1인 빠에야). 경기 관람자 정보도 이때 입력하기','star','KFC Avinguda de Gaudi 2 Barcelona'],
+['간식','라 셀렉타 데 추로스','1950년부터 이어 온 성당 앞 추로스 집','star','La Selecta de Churros Placa Sagrada Familia 26'],
+['오후','사그라다 파밀리아 내부 투어 (아우라투어)','1시간. 시작 시각은 입장권 시간에 맞춰 예약 확정 때 안내. 입장 시간 앞뒤 15분만 들어갈 수 있어요','todo','Sagrada Familia'],
+['오후','호텔 재즈에서 쉬기','메트로로 카탈루냐 광장까지. 저녁 투어 전에 한숨 돌리기','move','Hotel Jazz Barcelona'],
+['18:50','고딕지구 야경 워킹투어 (아우라투어)','카탈루냐 광장 16 Movistar 매장 옆 집결, 2시간 10분. 호텔에서 걸어서 3분','todo','Placa de Catalunya 16 Barcelona'],
+['21:00','늦은 저녁','근처 빌라 베이커리(그란 비아 662)','star','Villa Bakery Gran Via 662 Barcelona']]},
+{d:'2026-12-19',w:'토',city:'bcn',cityN:'바르셀로나',title:'바르사 경기 날',stay:'호텔 재즈',sum:'낮에는 가볍게, 밤 9시 캄 노우 경기. 티켓은 경기 24~3시간 전에 앱과 메일로 와요.',items:[
+['오전','보케리아 시장','토요일이라 붐벼요. 일찍 가세요','', 'Mercat de la Boqueria'],
+['오전','페트리촐 거리 그랑하 둘시네아 핫초코','1941년부터 이어 온 초콜릿 카페. 9~13시, 오후는 16:30부터. 바로 옆 라 팔라레사도 유명','new','Granja Dulcinea Petritxol 2 Barcelona'],
+['오전','피카소 미술관 (보른)','미리 예약. 같은 몬카다 거리 13번지에 라 마누알 알파르가테라(에스파드리유), 근처에 라 치나타(올리브)·부보(초콜릿)','todo','Museu Picasso Barcelona'],
+['간식','호프만 베이커리 (보른)','크루아상으로 유명한 베이커리','star','Hofmann Pastisseria Barcelona'],
+['13:30','바르 카녜테 점심 (예약)','미슐랭 가이드에 오른 타파스 바. 코카 데 크리스탈(토마토 빵) 꼭. 일요일 휴무, 예약 권장','todo','Bar Canete Carrer de la Unio 17 Barcelona'],
+['오후','엘 코르테 잉글레스 지하 식품관','호텔 재즈 바로 옆. 일요일 휴무라 오늘이 기회. 이비자 꽃소금, 무화과 초콜릿, 비센스 뚜론','new','El Corte Ingles Placa de Catalunya Barcelona'],
+['오후','호텔 재즈에서 휴식','근처 99 치즈케이크 아리바우 지점','star','Hotel Jazz Carrer de Pelai 3 Barcelona'],
+['18:45','캄 노우 E 게이트 도착','카탈루냐역에서 L3로 약 20분','move','Spotify Camp Nou, Barcelona, Spain'],
+['19:00','얼리 액세스 입장 (19:00~19:30)','이후 좌석 구역 1st Goal, 정문(Acceso Principal)','ok','Spotify Camp Nou, Barcelona, Spain'],
+['21:00','FC 바르셀로나 vs 레알 소시에다드','끝나면 L3로 복귀. 토요일 밤엔 메트로가 밤새 다녀요','ok','Spotify Camp Nou, Barcelona, Spain']]},
+{d:'2026-12-20',w:'일',city:'bcn',cityN:'바르셀로나',title:'몬세라트·지로나 투어',stay:'호텔 액추얼',sum:'아침 일찍 숙소를 옮기고 하루 종일 근교 투어를 다녀와요.',items:[
+['07:00','호텔 재즈 체크아웃 → 택시로 호텔 액추얼','짐만 맡기기 (약 10분)','move','Actual Hotel Rossello 238 Barcelona'],
+['07:40','몬지 투어 출발 (투어펠리스)','그라시아 거리 70번지 샤넬 매장 앞. 검은 성모상 입장권 1인 €14 현장 결제, 3.5mm 유선 이어폰','todo','Passeig de Gracia 70 Barcelona'],
+['18:50','투어 종료 → 액추얼 체크인','액추얼까지 걸어서 5~10분','move','Actual Hotel Rossello 238 Barcelona'],
+['저녁','시우다드 콘달 꿀대구 (람블라 데 카탈루냐 18)','일요일에도 영업. 예약을 안 받아서 도착하면 입구 직원에게 대기 등록. 만석이면 같은 그룹 비니투스, 라 플라우타 람블라점, 세르베세리아 카탈라나(모두 일요일 영업)','new','Ciutat Comtal Rambla de Catalunya 18 Barcelona'],
+['밤','그라시아 거리 크리스마스 조명 산책','해 지면 켜져요. 호텔 액추얼 바로 앞','new','Passeig de Gracia Barcelona']]},
+{d:'2026-12-21',w:'월',city:'bcn',cityN:'바르셀로나',title:'몬주익, 바다, 일몰',stay:'호텔 액추얼',sum:'월요일이라 미술관은 쉬는 곳이 많아요. 전망과 바다 위주로 다녀요.',items:[
+['오전','몬주익: 케이블카, 몬주익 성, MNAC 앞 계단','MNAC은 월요일 휴관, 외관과 전망만','', 'Montjuic Castle'],
+['12:00','킴엣 & 킴엣 몬타디토 (포블섹)','몬주익 바로 아래. 11:40쯤 줄 서기. 꿀+연어, 새우, 수제 맥주. 주말 휴무라 월요일이 딱','new','Quimet & Quimet Barcelona'],
+['오후','바르셀로네타 해변·포트 벨 산책, 인생네컷 사진관','사진관 위치는 게시물 댓글로 받아 두세요. 해변 해산물집 깐 마호는 월요일 휴무','star','Barceloneta Barcelona'],
+['17:00','벙커 델 카르멜 일몰','택시로 약 20분. 해는 17시 반 전에 져요','', 'Bunkers del Carmel'],
+['18:30','산 파우 빛 축제 \'어린 왕자\' (시간 지정 예매)','산 파우 모데르니스모 건축 단지를 어린 왕자 테마 조명으로 걷는 야간 코스. 벙커에서 택시 10분','todo','Recinte Modernista de Sant Pau'],
+['저녁','그라시아 지구 마지막 저녁','','','Gràcia Barcelona']]},
+{d:'2026-12-22',w:'화',city:'lis',cityN:'리스본',title:'리스본으로 이동',stay:'우루 호시우 호텔',sum:'바르셀로나 오전을 즐기고 오후 비행기로 리스본에 가요. 리스본이 1시간 늦어요.',items:[
+['09:00','카사 밀라(라 페드레라) 내부와 옥상','호텔 액추얼에서 걸어서 3분. 겨울 9:00~18:30, 안젤름 키퍼 전시 포함권도 있어요. 비 오면 옥상은 닫혀요','todo','La Pedrera Casa Mila Barcelona','BCN'],
+['오전','그라시아 거리 기념품 쇼핑','초콜라테 아마트예르(그라시아 거리 41), 라 치나타(디푸타시오 262), 비센스 뚜론, 메르카도나(마요르카 135). 올리브오일·와인은 위탁 수하물에','new','Chocolate Amatller Passeig de Gracia 41 Barcelona','BCN'],
+['12:00','호텔 액추얼 체크아웃','공항 T1은 카탈루냐 광장에서 공항버스 A1','move','Actual Hotel Rossello 238 Barcelona','BCN'],
+['15:50','바르셀로나 → 리스본 (예약 전)','추천: 부엘링 15:50 → 16:55. 위탁 수하물 포함 요금으로','todo','Barcelona El Prat Airport','BCN'],
+['17:30','우루 호시우 체크인','공항에서 메트로 빨간 선이나 택시로 20~30분','move','Ouro Rossio Hotel Rua dos Sapateiros 213 Lisboa'],
+['저녁','리스보아 카드 수령처 확인 (선택)','왕관부부는 코메르시우 광장 옆 Ask Me Lisboa에서 바우처를 교환했어요. 24·48·72시간권은 첫 사용부터 계산돼요. 오늘 늦게 도착하면 교환소 운영시간과 실제 들어갈 명소를 먼저 확인해요.','new','Ask Me Lisboa Praça do Comércio Rua do Arsenal 15 Lisboa'],
+['저녁','바이샤, 코메르시우 광장, 호시우 광장 크리스마스 조명','','', 'Praca do Comercio Lisboa']]},
+{d:'2026-12-23',w:'수',city:'lis',cityN:'리스본',title:'신트라 투어',stay:'우루 호시우 호텔',sum:'페나 궁전, 절벽 마을, 헤갈레이라, 호카곶 일몰까지 하루 투어예요.',items:[
+['09:00','신트라 투어 출발 (아틀란틱 트립)','헤스타우라도레스 광장 망고 매장 앞, 호텔에서 걸어서 5분. 시각은 전날 단톡방 안내','todo','Praca dos Restauradores Lisboa'],
+['','입장권 1인 €32 현금, 점심 1인 €25~40','유로 현금 꼭 챙기기','todo'],
+['17:00','호카곶 일몰','','', 'Cabo da Roca'],
+['19:00','리스본 도착','','move']]},
+{d:'2026-12-24',w:'목',city:'lis',cityN:'리스본',title:'크리스마스이브',stay:'우루 호시우 호텔',sum:'국립 기념물은 24일에 닫을 가능성이 커요. 외관 위주로 보고, 쇼핑은 오늘 끝내요.',items:[
+['오전','벨렝: 제로니무스 수도원·벨렝탑 외관, 발견기념비','','', 'Mosteiro dos Jeronimos'],
+['오전','벨렝 원조 에그타르트','이른 시간에','', 'Pasteis de Belem'],
+['오후','시아두·바이샤 기념품 쇼핑','오후 3~4시 전에 마치기. 25일엔 대부분 닫아요','','Chiado Lisboa'],
+['오후','비카 골목에서 둘이 사진 찍기 (선택)','시아두 쇼핑 뒤 Rua da Bica de Duarte Belo 언덕 위쪽에서 강 쪽을 바라봐요. 사진에 나오는 선로는 비카 푸니쿨라 노선이에요. 28E 트램은 별도 노선이고, 이 골목은 걸어서도 갈 수 있어요.','new','Ascensor da Bica Rua da Bica de Duarte Belo Lisboa'],
+['간식','비카 산책 뒤 O Momento 또는 타임아웃 마켓 (선택)','언덕길 44번지의 O Momento에서 엠파나다를 먹거나, 상파울루 광장을 지나 강 쪽 타임아웃 마켓으로 내려가요. 이브에는 영업을 확인하고 한 곳만 골라요.','new','O Momento Casa de Empanadas Rua da Bica de Duarte Belo 44 Lisboa'],
+['오후','상 페드루 드 알칸타라 전망대','','', 'Miradouro de Sao Pedro de Alcantara'],
+['저녁','크리스마스이브 저녁','꼭 예약. 호텔 레스토랑 영업 여부 물어보기','todo']]},
+{d:'2026-12-25',w:'금',city:'lis',cityN:'리스본',title:'크리스마스, 느긋하게',stay:'우루 호시우 호텔',sum:'대부분 쉬는 날이라 걷고 보는 일정이에요.',items:[
+['07:40','코메르시우 광장 강변 일출 산책 (선택)','왕관부부가 달렸던 테주강변을 천천히 걸어요. 12월 25일 일출은 현지 시각 07:52 전후예요. 광장에서 강을 마주 보고 왼쪽인 동쪽으로 걸으면 알파마 오전 일정과 이어져요.','new','Cais das Colunas Praça do Comércio Lisboa'],
+['아침','만테이가리아에서 나타와 커피 (선택)','강변 산책 뒤 바이샤 지점이 열려 있으면 들러요. 왕관부부가 소개한 10월의 개점 시각과 크리스마스 영업시간은 다를 수 있어요. 닫혀 있으면 바로 알파마로 걸어요.','new','Manteigaria Rua Augusta Lisboa'],
+['오전','알파마 골목, 산타 루지아·포르타스 두 솔 전망대','성은 휴무','', 'Miradouro de Santa Luzia'],
+['점심','벤포르무주 거리 아시아 식당','25일에도 여는 곳이 모여 있어요','', 'Rua do Benformoso Lisboa'],
+['오후','(선택) 카스카이스 바닷가','카이스 두 소드레역에서 기차 약 40분, 공휴일 배차 주의','', 'Cascais'],
+['해질녘','세뇨라 두 몬트 전망대 일몰','','', 'Miradouro da Senhora do Monte'],
+['저녁','짐 싸기','','',''] ]},
+{d:'2026-12-26',w:'토',city:'lis',cityN:'리스본',title:'출국',stay:'기내 1박',sum:'오전에 성을 보고 오후 비행기로 이스탄불을 거쳐 돌아가요.',items:[
+['09:00','상 조르즈 성','26일엔 다시 열어요','', 'Castelo de Sao Jorge'],
+['12:00','우루 호시우 체크아웃','','move','Ouro Rossio Hotel Rua dos Sapateiros 213 Lisboa'],
+['13:00','리스본 공항으로','','move','Lisbon Airport'],
+['13:40','택스리펀 세관 도장 (짐 부치기 전)','스페인에서 받은 택스프리 서류, 영수증, 여권, 탑승권, 산 물건을 들고 세관(Tax Free Customs)으로','todo','Lisbon Airport'],
+['16:10','TK1760 리스본 → 이스탄불','23:55 도착. 시각은 고투게이트 여정표로 확인','ok','Lisbon Airport']]},
+{d:'2026-12-27',w:'일',city:'air',cityN:'귀국',title:'인천 도착',stay:'집',sum:'이스탄불에서 약 2시간 20분 환승 뒤 저녁에 도착해요.',items:[
+['02:15','TK90 이스탄불 → 인천','','ok','Istanbul Airport IST','IST'],
+['18:20','인천공항 도착','','move','Incheon International Airport Terminal 1','ICN']]}
+];
+if (typeof module !== "undefined") module.exports = TRIP_DAYS;
