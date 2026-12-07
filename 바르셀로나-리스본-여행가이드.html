@@ -226,7 +226,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,
 .brandmark { display: grid; grid-template-columns: repeat(2,7px); grid-template-rows: repeat(2,7px); gap: 2px; place-content: center; width: 31px; height: 31px; border-radius:0; background: var(--ink); }
 .brandmark i { background: white; border-radius:0; }.brandmark i:nth-child(2),.brandmark i:nth-child(3) { transform:none; }
 .mainnav,.seg { display:inline-flex; gap:4px; padding:0; border-radius:0; background:white; }
-.mainnav a,.seg button,.filters button,.docnav a,.planner-trigger,.edit-day,.day-links a,.head-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; padding: 8px 16px; border-radius:0; text-decoration: none; color: var(--mute); background: transparent; font: 600 14px/1.4 Pretendard; }
+.mainnav a,.seg button,.filters button,.docnav a,.planner-trigger,.edit-day,.day-links a,.head-link,.day-step a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; padding: 8px 16px; border-radius:0; text-decoration: none; color: var(--mute); background: transparent; font: 600 14px/1.4 Pretendard; }
 .filters button[aria-pressed=true],.planner-trigger { background: var(--ink); color: white; }
 .mainnav a,.docnav a,.db-tools .seg button { border-bottom:2px solid transparent; }
 .mainnav a[aria-current=page],.docnav a[aria-current=page],.db-tools .seg button[aria-pressed=true] { color:var(--ink); border-bottom-color:var(--ink); background:transparent; box-shadow:none; }
@@ -238,8 +238,8 @@ main.wrap { padding-block: 32px 40px; }
 .heading,.section-title,.db-tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .heading { margin: 0 0 24px; }.heading h1,.vh h2 { font-size: 40px; line-height: 1.3; font-weight: 700; }
 .heading p,.vh p { margin: 6px 0 0; color: var(--mute); font-size: 15px; }
-.head-link,.edit-day,.day-links a { border: 1px solid var(--line); color: var(--ink); background:white; }
-.head-link:hover,.edit-day:hover,.day-links a:hover,.filters button:hover:not([aria-pressed=true]) { background: var(--soft); }
+.head-link,.edit-day,.day-links a,.day-step a { border: 1px solid var(--line); color: var(--ink); background:white; }
+.head-link:hover,.edit-day:hover,.day-links a:hover,.day-step a:hover,.filters button:hover:not([aria-pressed=true]) { background: var(--soft); }
 .poster { display: grid; grid-template-columns: minmax(0,1fr) 30%; border:1px solid var(--line); border-radius:0; overflow: hidden; }
 .poster-info { padding: 24px 28px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:6px; }
 .poster-info small,.tiny,.db-num,.fact small,.section-title small { color:var(--mute); font-size:13px; font-weight:600; }
@@ -349,6 +349,15 @@ trip-weather { display:block; margin:16px 0 0; padding:12px 0; border-block:1px 
 .weather-place { margin-top:5px; font-size:14px; }
 .weather-place b { font-weight:600; }
 .weather-place button { border:0; background:none; padding:4px; text-decoration:underline; }
+trip-week-weather { display:block; padding:12px 0; border-bottom:1px solid var(--line); }
+trip-week-weather .weather-heading small { color:var(--mute); font-size:12px; margin-left:auto; }
+.week-strip { list-style:none; margin:8px 0 0; padding:0; display:grid; grid-template-columns:repeat(7,minmax(84px,1fr)); gap:6px; overflow-x:auto; scroll-snap-type:x mandatory; }
+.week-strip li { display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 4px; background:var(--soft); font-size:13px; text-align:center; scroll-snap-align:start; }
+.week-strip li.on { outline:2px solid var(--ink); outline-offset:-2px; background:white; }
+.week-strip small { color:var(--mute); font-size:11px; }.week-strip .wi { font-size:22px; min-height:28px; }.week-strip .wr { color:var(--mute); font-size:12px; min-height:16px; }
+.week-strip button { border:0; background:none; padding:2px; font-size:12px; text-decoration:underline; }
+.head-actions,.day-step { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+@media (max-width:640px){ .heading { flex-wrap:wrap; } .head-actions { width:100%; flex-wrap:nowrap; } .head-actions>.day-step { flex:2; flex-wrap:nowrap; } .head-actions>a.head-link { display:none; } .day-step a { flex:1; white-space:nowrap; } nav.day-links { width:100%; } }
 </style>
 <script src="trip-weather.js"></script>
 <script src="place-posts.js"></script>
@@ -366,7 +375,7 @@ const DAYS=structuredClone(TRIP_DAYS);
 const bookingRefs = {};
 const FLIGHTS=[
 {h:'가는 편 · 12/17',st:['ok','발권 완료'],segs:[['00:05','인천 ICN','제1터미널','TK091 · 11시간 50분'],['05:55','이스탄불 IST','환승 3시간 15분',''],['09:10','이스탄불 IST','','TK1853 · 3시간 45분'],['10:55','바르셀로나 BCN','제1터미널','']],codes:[['항공사 예약번호(PNR)',bookingRefs.airline],['트립닷컴 예약번호',bookingRefs.tripCom]],note:'수하물 1인: 위탁 23kg 1개, 기내 8kg 1개, 개인 소지품 4kg 1개. 짐은 바르셀로나까지 바로 가요.'},
-{h:'바르셀로나 → 리스본 · 12/22',st:['wait','발권 대기'],segs:[['12:35','바르셀로나 BCN','제1터미널','TP1033 · 일반석 · A320'],['13:35','리스본 LIS','제1터미널 · 현지 시각','비행 2시간 (시차 1시간)']],codes:[['트립닷컴 예약번호',bookingRefs.tripComLis]],note:'트립닷컴이 12/8 04:11(한국 시각)까지 발권하고 이메일로 알려줘요. 좌석 예약이 끝나 있어 TAP 웹사이트나 공항 카운터에서 체크인할 수 있어요. 1인당 위탁 23kg 1개·기내 10kg 1개.'},
+{h:'바르셀로나 → 리스본 · 12/22',st:['ok','발권 완료'],segs:[['12:35','바르셀로나 BCN','제1터미널','TP1033 · 일반석 · A320'],['13:35','리스본 LIS','제1터미널 · 현지 시각','비행 2시간 (시차 1시간)']],codes:[['트립닷컴 예약번호',bookingRefs.tripComLis]],note:'트립닷컴 발권 완료 · 2인 379,400원. 좌석 예약이 끝나 있어 TAP 웹사이트나 공항 카운터에서 체크인할 수 있어요. 1인당 위탁 23kg 1개·기내 10kg 1개.'},
 {h:'오는 편 · 12/26~27',st:['ok','발권 완료'],segs:[['16:10','리스본 LIS','','TK1760'],['23:55','이스탄불 IST','환승 약 2시간 20분',''],['02:15','이스탄불 IST','12/27','TK90'],['18:20','인천 ICN','12/27 일요일','']],codes:[['고투게이트 주문번호',bookingRefs.gotogate]],note:'시각은 터키항공 평소 겨울 운항 기준이에요. PNR과 정확한 시각은 네이버 메일의 고투게이트 여정표로 확인하세요.'}
 ];
 
@@ -397,7 +406,7 @@ const TOURS=[
 
 const CHECKS=[
 ['지금 할 것',[
-['c1','바르셀로나 → 리스본 항공권 (12/22)','TP1033 예약 완료 · 12/8 04:11까지 발권 메일 확인'],
+['c1','바르셀로나 → 리스본 항공권 (12/22)','TP1033 발권 완료 · 2인 379,400원'],
 ['c2','몬지 투어(12/20)·신트라 투어(12/23) 예약 확인',''],
 ['c3','가우디 투어 예약 (아우라투어 A 얼리버드, 12/18)','예약 후 카카오톡 아우라투어 채널에 정보 보내기'],
 ['c3b','성당 내부 투어·야경 투어 예약 (아우라투어, 12/18)','성당 입장권이 있어야 진행돼서 빨리 확인'],
@@ -438,7 +447,7 @@ const diningStops = [
  ["파스테이스 드 벨렝", "리스본 · 제로니무스 수도원 옆", "따뜻한 에그타르트와 커피를 주문해요. 하나는 그대로, 다른 하나는 계피를 뿌려 둘이 비교해 보세요.", "Rua de Belém 84–92 · 12/24·25 08:00~19:00", "", "12/24 벨렝 오전", "공식 성탄 영업시간", "Pastéis de Belém Rua de Belém 84 Lisboa", "sweet", "https://pasteisdebelem.pt/en/contact/"],
  ["바란다 드 리스보아", "리스본 · 마르팅 모니즈, 호텔 문디알", "도심 전망을 보며 성탄 식사를 할 수 있어요. 이브 저녁과 성탄 점심 중 한 끼를 골라 호시우 숙소나 알파마 산책에 연결해요.", "Praça Martim Moniz 2 · 2026년 12/24 저녁과 12/25 점심 공식 공지", "예약 화면에서 두 사람 총액·잔여석·취소 조건 확인", "12/24 저녁 또는 12/25 점심", "성탄 메뉴·예약", "Varanda de Lisboa Hotel Mundial Praça Martim Moniz 2 Lisboa", "food", "https://varandadelisboa.pt/en/events/"],
 ];
-const COSTS=[['가는 편 항공 (트립닷컴)',1398400,'air'],['오는 편 항공 (고투게이트)',2357734,'air'],['바르셀로나→리스본 항공 (트립닷컴)',306600,'air'],['호텔 재즈 3박',597664,'h'],['호텔 액추얼 2박',287735,'h'],['우루 호시우 4박',509502,'h']];
+const COSTS=[['가는 편 항공 (트립닷컴)',1398400,'air'],['오는 편 항공 (고투게이트)',2357734,'air'],['바르셀로나→리스본 항공 (트립닷컴)',379400,'air'],['호텔 재즈 3박',597664,'h'],['호텔 액추얼 2박',287735,'h'],['우루 호시우 4박',509502,'h']];
 const ONSITE=[['바르사 티켓 2장 + 얼리 액세스','€485 (카드 결제 완료)'],['호텔 재즈 도시세','약 ₩70,740'],['호텔 액추얼 관광세','약 ₩45,392'],['우루 호시우 세금','약 ₩46,848'],['가우디 투어 입장권·택시 (현금)','€110'],['성당 내부 투어 입장권 (대행, 사전 결제)','€52'],['성당 내부 투어 공인 가이드비 (현금)','€20'],['몬지 투어 성모상 입장권','€28'],['신트라 입장권 (현금)','€64']];
 
 const won=n=>'₩'+n.toLocaleString('ko-KR');
@@ -585,7 +594,9 @@ const renderHome=(d,isDetail=false)=>{
  const current=dateKey(),pre=current<DAYS[0].d,post=current>last.d;
  const title=isDetail?'날짜별 일정':pre?'출발 준비':post?'여행 돌아보기':'오늘의 여행';
  const idx=DAYS.indexOf(d);
- document.getElementById('v-home').innerHTML=`<div class="heading"><h1>${title}</h1><a class="head-link" href="#database">전체 일정 →</a></div>${poster(d)}<trip-weather data-date="${d.d}" data-city="${esc(d.city)}"></trip-weather>${itinerarySection(d)}${isDetail?`<nav class="day-links" aria-label="인접 날짜">${idx>0?`<a href="${dayHref(DAYS[idx-1])}">← 이전 날</a>`:''}${idx<DAYS.length-1?`<a href="${dayHref(DAYS[idx+1])}">다음 날 →</a>`:''}</nav>`:''}`;
+ const week=DAYS.slice(idx,idx+7).map(x=>[x.d,x.city,x.cityN]);
+ const step=cls=>`<nav class="${cls}" aria-label="날짜 이동">${idx>0?`<a href="${dayHref(DAYS[idx-1])}">← 이전 날</a>`:''}${isDetail&&d!==activeDay()?`<a href="#home">오늘로</a>`:''}${idx<DAYS.length-1?`<a href="${dayHref(DAYS[idx+1])}">다음 날 →</a>`:''}</nav>`;
+ document.getElementById('v-home').innerHTML=`<div class="heading"><h1>${title}</h1><div class="head-actions">${step('day-step')}<a class="head-link" href="#database">전체 일정 →</a></div></div>${poster(d)}<trip-weather data-date="${d.d}" data-city="${esc(d.city)}"></trip-weather><trip-week-weather data-date="${d.d}" data-week="${esc(JSON.stringify(week))}"></trip-week-weather>${itinerarySection(d)}${step('day-links')}`;
  document.querySelector('#v-home trip-route').setDay(d,dateKey);
 };
 document.getElementById('v-home').addEventListener('click',e=>{

@@ -53,7 +53,7 @@ const TRIP_DAYS=[
 ['09:15','호텔 액추얼 체크아웃','짐을 찾아 바로 카탈루냐 광장으로 걸어가요. 늦어지면 호텔 앞에서 택시로 공항에 가요.','move','Actual Hotel Rossello 238 Barcelona','BCN'],
 ['09:30','카탈루냐 광장 공항버스 A1 탑승 목표','T1행 A1 버스는 통상 30~35분 걸려요. 출퇴근 시간이라 조금 더 걸릴 수 있어요.','move','Aerobús Plaça de Catalunya Barcelona','BCN'],
 ['10:15','바르셀로나 공항 T1 도착 목표','TAP 카운터에서 위탁 수하물을 맡기고 보안검색으로 가요. 좌석 예약이 끝나 있어서 전날 TAP 웹사이트에서 온라인 체크인을 해 두면 편해요.','move','Barcelona El Prat Airport Terminal 1','BCN'],
-['12:35','TP1033 바르셀로나 → 리스본','TAP 포르투갈 항공 · 일반석 · 에어버스 A320. 트립닷컴 예약 완료, 12/8 04:11(한국 시각)까지 발권 예정이에요. 발권 메일이 왔는지 확인해요.','ok','Barcelona El Prat Airport Terminal 1','BCN'],
+['12:35','TP1033 바르셀로나 → 리스본','TAP 포르투갈 항공 · 일반석 · 에어버스 A320. 트립닷컴 발권 완료, 2인 379,400원.','ok','Barcelona El Prat Airport Terminal 1','BCN'],
 ['13:35','리스본 T1 도착','리스본은 바르셀로나보다 한 시간 늦어요. 위탁 짐을 찾고 T1 메트로 Aeroporto역에서 빨간선 → Alameda역에서 초록선 Cais do Sodré 방면 → Rossio역으로 가요.','move','Aeroporto Metro Terminal 1 Lisbon Airport','LIS'],
 ['15:00','우루 호시우 체크인','체크인은 15:00부터예요. 일찍 도착하면 프런트에 짐을 맡기고 바로 나가요.','move','Ouro Rossio Hotel Rua dos Sapateiros 213 Lisboa','LIS'],
 ['오후','리스보아 카드 수령처 확인 (선택)','왕관부부는 코메르시우 광장 옆 Ask Me Lisboa에서 바우처를 교환했어요. 24·48·72시간권은 첫 사용부터 계산돼요. 오늘 오후에 교환해 두되, 실제로 쓰기 시작할 날짜에 맞춰 개시해요.','new','Ask Me Lisboa Praça do Comércio Rua do Arsenal 15 Lisboa'],
