@@ -512,7 +512,7 @@ const savedGuides=[
  ['바르셀로나',[
  ['DgZ9ulMmC-s','고딕 지구 골목 사진 · sophie_mylittle.log'],['DdqbZTHgDTH','사그라다 파밀리아 야경 · yoasis0303'],['DgXK4yqERLB','12월 바르셀로나 마켓 · 투어펠리스'],['DgBZnwXkYt_','카사 바트요 크리스마스 조명 · 투어펠리스'],['DewNC38teiX','바르셀로나 인생네컷'],['De9JaAsCATs','바르셀로나 디저트 가게 모음']]],
  ['리스본',[
- ['DfcYuyKmvcD','리스본·신트라 여행 동선 · 햄토리'],['DY4ib1AjepF','리스본 맛집 모음 · 투어펠리스'],['Dau7CJUjI3e','비카·벨렝탑·상 조르즈 성 촬영 위치 · 바셀걸'],['DfR78u2jUPs','리스본 3일 코스 · 투어펠리스'],['DDOlbajzQPh','비카·포르타스 두 솔·벨렝탑 포토스팟 · 유심사'],['DLFBKaFPXCL','저장한 게시물 · 원문에서 확인'],['DHJFuAXCipf','리스본 추천 스팟 7곳 · 투어펠리스'],['DgE7zsSmwLC','리스본 4박 5일 · MOA']]]
+ ['DfcYuyKmvcD','리스본·신트라 여행 동선 · 햄토리'],['DS7UO9aD9Ex','리스본 먹킷리스트 13곳·기념품 · 트립닷컴'],['DY4ib1AjepF','리스본 맛집 모음 · 투어펠리스'],['Dau7CJUjI3e','비카·벨렝탑·상 조르즈 성 촬영 위치 · 바셀걸'],['DfR78u2jUPs','리스본 3일 코스 · 투어펠리스'],['DDOlbajzQPh','비카·포르타스 두 솔·벨렝탑 포토스팟 · 유심사'],['DLFBKaFPXCL','저장한 게시물 · 원문에서 확인'],['DHJFuAXCipf','리스본 추천 스팟 7곳 · 투어펠리스'],['DgE7zsSmwLC','리스본 4박 5일 · MOA']]]
 ];
 document.getElementById('ig-saved').innerHTML=savedGuides.map(([city,links])=>`<details class="ig-refs"><summary>${city} 여행 게시물 모음 · ${links.length}개</summary><div class="place-links">${links.map(([id,name])=>`<a href="https://www.instagram.com/p/${id}/" target="_blank" rel="noopener noreferrer">${esc(name)} ↗</a>`).join('')}</div></details>`).join('');
 
