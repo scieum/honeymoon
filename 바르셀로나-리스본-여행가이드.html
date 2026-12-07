@@ -82,6 +82,12 @@ a{color:var(--blue)}
  </section>
 
 <style>
+.tour-group {margin:0 0 28px}.tour-group > h3{font-size:19px;margin:0 0 8px}
+.tour-item {display:grid;grid-template-columns:155px 1fr;gap:16px;padding:17px 0;border-top:1px solid var(--line)}
+.tour-item h4{font-size:18px;margin:0 0 4px}.tour-item p{margin:4px 0}.tour-item summary{cursor:pointer;font-weight:600;padding:7px 0}
+.tour-item .tour-when strong{display:block;margin-bottom:6px}.tour-item ul{padding-left:20px}
+.tour-item a,.tour-group h3 a{color:var(--ink)}.tour-group h3 a{font-size:14px;font-weight:500;margin-left:12px}
+@media(max-width:600px){.tour-item{grid-template-columns:1fr;gap:6px}.tour-item .tour-when{display:flex;align-items:center;gap:10px}.tour-item .tour-when strong{margin:0}}
 .tix{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
 .tk{display:grid;grid-template-columns:minmax(0,1fr) 110px;border-radius:0;overflow:hidden;border:1px solid var(--line);background:var(--card)}
 .tk .m{padding:16px 18px}
@@ -92,8 +98,12 @@ a{color:var(--blue)}
 .tk ul{margin:8px 0 0;padding-left:18px;font-size:15px}
 @media(max-width:600px){.tk{grid-template-columns:1fr}.tk .s{grid-row:1;border-left:0;border-bottom:2px dashed var(--line);flex-direction:row;justify-content:space-between;padding:10px 18px}.tk .s b{font-size:20px}.code{flex-wrap:wrap}.code span{flex:1 0 100%}}
 </style>
+ <section class="view" id="v-tours">
+  <div class="vh"><h2>계획한 투어</h2><p>여행수첩에 기록한 2인 예상 비용과 예약 상태예요. 시각은 현지 기준이에요.</p></div>
+  <div id="tour-list"></div>
+ </section>
  <section class="view" id="v-tickets">
-  <div class="vh"><h2>예약·티켓</h2><p>경기, 투어, 입장권</p></div>
+  <div class="vh"><h2>예약·티켓</h2><p>경기·입장권·식사 예약 · <a href="#tours">계획한 투어 보기 →</a></p></div>
   <div class="tix" id="tickets"></div>
  </section>
 
@@ -125,10 +135,10 @@ a{color:var(--blue)}
 </style>
  <section class="view" id="v-instagram"><div class="vh"><h2>장소별 인스타그램</h2></div><label class="ig-search">장소 찾기 <input id="ig-query" type="search" placeholder="한글 또는 현지 이름"></label><div id="ig-saved" class="ig-saved"></div><div id="ig-results"></div></section>
  <section class="view" id="v-eat">
-  <div class="vh"><h2>맛집</h2><p>친구 추천 · 투어펠리스 · 인스타에서 모았어요</p></div>
+  <div class="vh"><h2>맛집</h2><p>바르셀로나·리스본에서 먹어볼 메뉴와 들르기 좋은 날짜</p></div>
   <nav class="ejump" aria-label="맛집 바로가기"><a href="#e-food">식당</a><a href="#e-sweet">디저트</a><a href="#e-drink">마셔볼 것</a><a href="#e-market">로컬 시장</a></nav>
   <p class="note" style="margin:-6px 0 16px">영업시간은 가기 전에 구글 지도에서 한 번 더 확인하세요.</p>
-  <div class="esec" id="e-food"><h3>식당</h3><p class="note">파란 표시는 날짜별 일정에 넣어 둔 곳이에요</p><div class="eg" id="eat-food"></div></div>
+  <div class="esec" id="e-food"><h3>식당</h3><p class="note">날짜 표시로 그날 동선에 있는 식당을 찾을 수 있어요.</p><div class="eg" id="eat-food"></div></div>
   <div class="esec" id="e-sweet"><h3>디저트</h3><div class="eg" id="eat-sweet"></div></div>
   <div class="esec" id="e-drink"><h3>스페인에서 마셔볼 것</h3><div class="chips" id="eat-drink"></div></div>
   <div class="esec" id="e-market"><h3>보케리아 말고 로컬 시장</h3><div class="eg" id="eat-market"></div></div>
@@ -346,7 +356,7 @@ trip-weather { display:block; margin:16px 0 0; padding:12px 0; border-block:1px 
 <script src="planner.js" defer></script>
 <script>
 {
-const VIEWS=[['flights','항공'],['stays','숙소'],['tickets','티켓'],['instagram','인스타그램'],['eat','맛집'],['shop','쇼핑·기념품','쇼핑'],['prep','준비·비용','준비']];
+const VIEWS=[['flights','항공'],['stays','숙소'],['tickets','티켓'],['tours','투어'],['instagram','인스타그램'],['eat','맛집'],['shop','쇼핑·기념품','쇼핑'],['prep','준비·비용','준비']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gm=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -356,30 +366,38 @@ const DAYS=structuredClone(TRIP_DAYS);
 const bookingRefs = {};
 const FLIGHTS=[
 {h:'가는 편 · 12/17',st:['ok','발권 완료'],segs:[['00:05','인천 ICN','제1터미널','TK091 · 11시간 50분'],['05:55','이스탄불 IST','환승 3시간 15분',''],['09:10','이스탄불 IST','','TK1853 · 3시간 45분'],['10:55','바르셀로나 BCN','제1터미널','']],codes:[['항공사 예약번호(PNR)',bookingRefs.airline],['트립닷컴 예약번호',bookingRefs.tripCom]],note:'수하물 1인: 위탁 23kg 1개, 기내 8kg 1개, 개인 소지품 4kg 1개. 짐은 바르셀로나까지 바로 가요.'},
-{h:'바르셀로나 → 리스본 · 12/22',st:['todo','예약 전'],segs:[['15:50','바르셀로나 BCN','제1터미널','부엘링 추천 · 약 2시간'],['16:55','리스본 LIS','현지 시각, 1시간 늦어요','']],codes:[],note:'2명 기본 요금 ₩329,464 (11/17 조회). 위탁 수하물 포함 요금으로 비교하세요.'},
+{h:'바르셀로나 → 리스본 · 12/22',st:['wait','발권 대기'],segs:[['12:35','바르셀로나 BCN','제1터미널','TP1033 · 일반석 · A320'],['13:35','리스본 LIS','제1터미널 · 현지 시각','비행 2시간 (시차 1시간)']],codes:[['트립닷컴 예약번호',bookingRefs.tripComLis]],note:'트립닷컴이 12/8 04:11(한국 시각)까지 발권하고 이메일로 알려줘요. 좌석 예약이 끝나 있어 TAP 웹사이트나 공항 카운터에서 체크인할 수 있어요. 1인당 위탁 23kg 1개·기내 10kg 1개.'},
 {h:'오는 편 · 12/26~27',st:['ok','발권 완료'],segs:[['16:10','리스본 LIS','','TK1760'],['23:55','이스탄불 IST','환승 약 2시간 20분',''],['02:15','이스탄불 IST','12/27','TK90'],['18:20','인천 ICN','12/27 일요일','']],codes:[['고투게이트 주문번호',bookingRefs.gotogate]],note:'시각은 터키항공 평소 겨울 운항 기준이에요. PNR과 정확한 시각은 네이버 메일의 고투게이트 여정표로 확인하세요.'}
 ];
 
 const STAYS=[
 {n:'호텔 재즈 바르셀로나',city:'bcn',in:['12/17 (목)','시간은 호텔에 확인'],out:['12/20 (일)','7시쯤 일찍 체크아웃'],nights:'3박',room:'더블룸',price:'₩597,664',code:bookingRefs.jazz,addr:'Carrer de Pelai 3, Barcelona',q:'Jazz Hotel Carrer de Pelai 3 Barcelona',tax:'도시세 약 ₩70,740 현장 결제',policy:'환불 불가',warn:true,extra:'전화 +34 935 52 96 96'},
-{n:'호텔 액추얼',city:'bcn',in:['12/20 (일)','14:00'],out:['12/22 (화)','12:00'],nights:'2박',room:'이코노미 더블/트윈',price:'₩287,735',code:bookingRefs.actual,addr:'Carrer del Rosselló 238, Barcelona',q:'Actual Hotel Rossello 238 Barcelona',tax:'관광세 약 ₩45,392 현장 결제',policy:'12/18 23:59(현지)까지 무료 취소, 12/19 50%, 12/20부터 환불 불가',warn:false,extra:'20일 아침 7시쯤 짐 먼저 맡기기'},
-{n:'우루 호시우 호텔',city:'lis',in:['12/22 (화)','15:00'],out:['12/26 (토)','12:00'],nights:'4박',room:'스탠다드 더블/트윈, 조식 불포함',price:'₩509,502',code:bookingRefs.rossio,addr:'Rua dos Sapateiros 213, Lisboa',q:'Ouro Rossio Hotel Rua dos Sapateiros 213 Lisboa',tax:'세금 약 ₩46,848 현장 결제',policy:'환불 불가',warn:true,extra:'투숙객은 호텔 레스토랑 30% 할인'}
+{n:'호텔 액추얼',city:'bcn',in:['12/20 (일)','14:00'],out:['12/22 (화)','09:15 예정 · 12:00 마감'],nights:'2박',room:'이코노미 더블/트윈',price:'₩287,735',code:bookingRefs.actual,addr:'Carrer del Rosselló 238, Barcelona',q:'Actual Hotel Rossello 238 Barcelona',tax:'관광세 약 ₩45,392 현장 결제',policy:'12/18 23:59(현지)까지 무료 취소, 12/19 50%, 12/20부터 환불 불가',warn:false,extra:'20일 아침 7시쯤 짐 먼저 맡기기'},
+{n:'우루 호시우 호텔',city:'lis',in:['12/22 (화)','15:00부터 · 15:00쯤 도착 예상'],out:['12/26 (토)','12:00'],nights:'4박',room:'스탠다드 더블/트윈, 조식 불포함',price:'₩509,502',code:bookingRefs.rossio,addr:'Rua dos Sapateiros 213, Lisboa',q:'Ouro Rossio Hotel Rua dos Sapateiros 213 Lisboa',tax:'세금 약 ₩46,848 현장 결제',policy:'환불 불가',warn:true,extra:'투숙객은 호텔 레스토랑 30% 할인'}
 ];
 
 const TICKETS=[
 {hot:true,d:'12/19',w:'토 21:00',t:'FC 바르셀로나 vs 레알 소시에다드',st:['ok','구매 완료'],sub:'라리가 17라운드 · 스포티파이 캄 노우',li:['좌석 2장, 1st Goal 구역, 정문(Acceso Principal)','얼리 액세스 2명: 19:00~19:30 E 게이트','관람자 정보를 경기 24시간 전까지 입력해야 티켓이 와요','티켓은 경기 24~3시간 전 앱·메일로 도착, 폰으로 보여 주기'],code:['구매번호',bookingRefs.match],q:'Spotify Camp Nou'},
-{d:'12/20',w:'일 07:40',t:'몬세라트·지로나 투어',st:['wait','예약 확인 필요'],sub:'투어펠리스 · 마이리얼트립',li:['그라시아 거리 70번지 샤넬 매장 앞 집결, 18:50 종료','2인 218,000원 · 검은 성모상 입장권 1인 €14 현장','3.5mm 유선 이어폰, 따뜻한 외투'],q:'Passeig de Gracia 70 Barcelona'},
-{d:'12/23',w:'수 09:00',t:'신트라 투어',st:['wait','예약 확인 필요'],sub:'아틀란틱 트립 · 마이리얼트립',li:['헤스타우라도레스 광장 망고 매장 앞, 19:00쯤 도착','2인 318,000원 · 입장권 1인 €32 현금 · 점심 €25~40','12월은 안개가 잦아 신트라 궁전으로 바뀔 수 있어요'],q:'Praca dos Restauradores Lisboa'},
-{d:'12/18',w:'금 07:50',t:'가우디 투어 (A 얼리버드)',st:['todo','예약 전'],sub:'아우라투어 · 마이리얼트립 · 6시간 · 소규모',li:['집결: 그라시아 거리 맥도날드 옆 (카사 바트요 건너편)','카사 바트요·밀라 외관, 카사 비센스 내부, 구엘 공원, 사그라다 파밀리아 외관','1인 67,000원(쿠폰가 57,600원~) + 현장 현금 1인 €55','예약 후 카카오톡 \'아우라투어\' 채널에 투어일·성함·인원·종류 보내기','30일 전 무료 취소, 19~7일 전 30%, 3일 전부터 환불 불가','3.5mm 유선 이어폰 지참'],q:'McDonalds Passeig de Gracia Barcelona'},
-{d:'12/18',w:'금 오후',t:'사그라다 파밀리아 내부 투어',st:['todo','예약 전'],sub:'아우라투어 · 마이리얼트립 · 1시간 · 최대 8명',li:['시작 시각은 입장권 시간에 맞춰 예약 확정 때 카카오톡으로 안내','1인 43,000원(쿠폰가 38,700원~) + 입장권 €26(대행) + 공인 가이드비 €10(현금)','입장 시간 앞뒤 15분만 입장 가능, 늦으면 노쇼 처리','모자·선글라스·노출 심한 옷은 입장이 막힐 수 있어요'],q:'Sagrada Familia'},
-{d:'12/18',w:'금 18:50',t:'고딕지구 야경 워킹투어',st:['todo','예약 전'],sub:'아우라투어 · 마이리얼트립 · 2시간 10분 · 소규모',li:['집결: 카탈루냐 광장 16 Movistar 매장 옆 (호텔 재즈에서 걸어서 3분)','1인 21,600원~(쿠폰가), 츄로스는 원하면 따로','정시 출발, 중간 합류는 안 돼요','귀중품은 숙소에 두고 편한 신발로'],q:'Placa de Catalunya 16 Barcelona'},
 {d:'12/19',w:'토 오전',t:'피카소 미술관',st:['todo','예약 필요'],sub:'보른 지구',li:['경기 날 오전 일정']},
-{d:'12/24',w:'목 저녁',t:'크리스마스이브 저녁',st:['todo','예약 필요'],sub:'리스본',li:['호텔 레스토랑 24·25일 영업 여부 먼저 문의']}
+{d:'12/24',w:'목 저녁',t:'크리스마스이브 저녁',st:['todo','예약 필요'],sub:'호시우 · 호텔 문디알',li:['바란다 드 리스보아는 2026년 24일 저녁·25일 점심을 공지했어요. 맛집 탭의 공식 예약 페이지에서 두 명 좌석과 총액을 확인해요.'],q:'Varanda de Lisboa Hotel Mundial Lisboa'}
+];
+
+const TOURS=[
+{d:'12/18',w:'금 07:50',t:'가우디 투어 (A 얼리버드)',st:['todo','예약 전'],sub:'아우라투어 · 마이리얼트립 · 6시간 · 소규모',li:['집결: 그라시아 거리 맥도날드 옆 (카사 바트요 건너편)','카사 바트요·밀라 외관, 카사 비센스 내부, 구엘 공원, 사그라다 파밀리아 외관','1인 67,000원(쿠폰가 57,600원~) + 현장 현금 1인 €55','예약 후 카카오톡 \'아우라투어\' 채널에 투어일·성함·인원·종류 보내기','30일 전 무료 취소, 19~7일 전 30%, 3일 전부터 환불 불가','3.5mm 유선 이어폰 지참'],q:'McDonalds Passeig de Gracia Barcelona',
+ when:"07:50–13:50",meet:"카사 바트요 건너편 그라시아 거리 맥도날드 옆",cost:"134,000원 + 현장 현금 €110",course:"카사 바트요·밀라 외관 → 카사 비센스 내부 → 구엘 공원 → 사그라다 파밀리아 외관"},
+{d:'12/18',w:'금 오후',t:'사그라다 파밀리아 내부 투어',st:['todo','예약 전'],sub:'아우라투어 · 마이리얼트립 · 1시간 · 최대 8명',li:['시작 시각은 입장권 시간에 맞춰 예약 확정 때 카카오톡으로 안내','1인 43,000원(쿠폰가 38,700원~) + 입장권 €26(대행) + 공인 가이드비 €10(현금)','가이드가 정한 집결 시각에 도착. 성당은 지정 시각에 늦으면 입장 불가','모자·선글라스·노출 심한 옷은 입장이 막힐 수 있어요'],q:'Sagrada Familia',
+ when:"오후 · 1시간",meet:"성당 주변 · 정확한 집결 지점과 시각은 예약 후 카카오톡 안내 확인",cost:"86,000원 + 입장권 €52 + 현장 가이드비 €20",course:"사그라다 파밀리아 내부 해설. 오전 투어가 13:50에 끝나므로 점심과 집결 사이에 여유를 둬요."},
+{d:'12/18',w:'금 18:50',t:'고딕지구 야경 워킹투어',st:['todo','예약 전'],sub:'아우라투어 · 마이리얼트립 · 2시간 10분 · 소규모',li:['집결: 카탈루냐 광장 16 Movistar 매장 옆 (호텔 재즈에서 걸어서 3분)','1인 21,600원~(쿠폰가), 츄로스는 원하면 따로','정시 출발, 중간 합류는 안 돼요','귀중품은 숙소에 두고 편한 신발로'],q:'Placa de Catalunya 16 Barcelona',
+ when:"18:50–21:00",meet:"카탈루냐 광장 16번지 Movistar 매장 옆",cost:"쿠폰가 43,200원부터 · 간식 별도",course:"고딕 지구 골목을 걸으며 야경을 보는 저녁 투어"},
+{d:'12/20',w:'일 07:40',t:'몬세라트·지로나 투어',st:['wait','예약 확인 필요'],sub:'투어펠리스 · 마이리얼트립',li:['그라시아 거리 70번지 샤넬 매장 앞 집결, 18:50 종료','2인 218,000원 · 검은 성모상 입장권 1인 €14 현장','3.5mm 유선 이어폰, 따뜻한 외투'],q:'Passeig de Gracia 70 Barcelona',
+ when:"07:40–18:50",meet:"그라시아 거리 70번지 샤넬 매장 앞",cost:"218,000원 + 검은 성모상 입장권 €28",course:"몬세라트 수도원과 지로나를 하루에 둘러보는 바르셀로나 근교 투어"},
+{d:'12/23',w:'수 09:00',t:'신트라 투어',st:['wait','예약 확인 필요'],sub:'아틀란틱 트립 · 마이리얼트립',li:['헤스타우라도레스 광장 망고 매장 앞, 19:00쯤 도착','2인 318,000원 · 입장권 1인 €32 현금 · 점심 €25~40','12월은 안개가 잦아 신트라 궁전으로 바뀔 수 있어요'],q:'Praca dos Restauradores Lisboa',
+ when:"09:00–약 19:00",meet:"헤스타우라도레스 광장 망고 매장 앞 · 전날 단체 채팅에서 시각 확인",cost:"318,000원 + 입장권 현금 €64 + 점심 €50~80",course:"페나 궁전·절벽 마을·헤갈레이라를 둘러보고 호카곶 일몰을 보는 코스"}
 ];
 
 const CHECKS=[
 ['지금 할 것',[
-['c1','바르셀로나 → 리스본 항공권 (12/22)','위탁 수하물 2개 포함으로'],
+['c1','바르셀로나 → 리스본 항공권 (12/22)','TP1033 예약 완료 · 12/8 04:11까지 발권 메일 확인'],
 ['c2','몬지 투어(12/20)·신트라 투어(12/23) 예약 확인',''],
 ['c3','가우디 투어 예약 (아우라투어 A 얼리버드, 12/18)','예약 후 카카오톡 아우라투어 채널에 정보 보내기'],
 ['c3b','성당 내부 투어·야경 투어 예약 (아우라투어, 12/18)','성당 입장권이 있어야 진행돼서 빨리 확인'],
@@ -387,14 +405,14 @@ const CHECKS=[
 ['c4b','바르 카녜테 점심 예약 (12/19 13:30)',''],
 ['c4e','카사 롤레아 예약 (12/17 저녁)',''],
 ['c4c','산 파우 빛 축제 예매 (12/21 18:30)','elsllumsdesantpau.com'],
-['c4d','카사 밀라 예매 (12/22 09:00)','lapedrera.com'],
-['c5','크리스마스이브 저녁 식당 예약 (12/24)',''],
+['c4d','카사 밀라 예매 (12/21 09:00)','lapedrera.com'],
+['c5','크리스마스이브 저녁·성탄 점심 정하기','바란다 드 리스보아는 두 끼 중 한 번만. 다른 끼니는 숙소 식당 영업을 확인하거나 24일에 준비하기'],
 ['c6','고투게이트 여정표에서 12/26 시각·PNR 확인','네이버 메일'],
 ['c7','인생네컷 사진관 위치 받아 두기','게시물에 댓글 달기']]],
 ['출발 직전',[
 ['c8','바르사 공식 앱 설치, 관람자 정보 입력','경기 24시간 전(12/18 21:00 현지)까지'],
 ['c9','터키항공 앱에 PNR 등록, 온라인 체크인','출발 24시간 전부터'],
-['c9b','택스프리 서류 모아 두기','12/26 리스본 공항에서 짐 부치기 전에 세관 도장'],
+['c9b','택스프리 서류 모아 두기','12/26 리스본 공항 체크인 때 위탁 구매품부터 신고'],
 ['c10','유로 현금 준비','12/18 가우디 투어 1인 €55 + 성당 가이드비 €10, 신트라 입장권 1인 €32는 현금만'],
 ['c11','3.5mm 유선 이어폰 2개','가우디·몬지 투어 수신기용']]],
 ['짐',[
@@ -404,9 +422,23 @@ const CHECKS=[
 ['c15','편한 운동화','하루 1만 보 이상']]]
 ];
 
-const SHOP={"souv": [["s1", "트러플 올리브오일, 무화과 발사믹 크림", "라 치나타", "bcn"], ["s2", "카렌듈라 비누, 고체 샴푸", "사바테르 형제 비누", "bcn"], ["s3", "에스파드리유", "라 마누알 알파르가테라", "bcn"], ["s4", "사그라다 파밀리아 모양 양초", "수비라 양초", "bcn"], ["s5", "뚜론(누가)", "토론스 비센스 · 엘 코르테 잉글레스 지하", "bcn"], ["s6", "이비자 꽃소금, 라비토스 로얄 무화과 초콜릿", "엘 코르테 잉글레스 지하", "bcn"], ["s7", "선물용 초콜릿", "초콜라테 아마트예르 · 부보", "bcn"], ["s8", "포텐시아토르 (마시는 영양제)", "약국: \"뽀뗀씨아또르 뽀르 파보르\"", "bcn"], ["s9", "지아자 산양유 크림, 셰크폰 콜라겐 크림", "프리모르", "bcn"], ["s10", "사봉 바디 스크럽, 러쉬 제품", "사봉 · 러쉬", "bcn"], ["s11", "카바·페네데스 화이트, 프리오랏 레드", "와인 가게 · 마트 · 공항", "bcn"], ["s12", "바르사 유니폼·굿즈", "캄 노우 공식 스토어 (12/19 경기 날)", "bcn"], ["s13", "정어리·생선 통조림 (예쁜 포장)", "콘세르베이라 드 리스보아 · 로자 다스 콘세르바스", "lis"], ["s14", "클라우스 포르투 비누", "시아두 매장", "lis"], ["s15", "아줄레주 타일·소품", "바이샤·알파마 가게", "lis"], ["s16", "포트와인, 진자(체리주)", "와인 가게 · 공항", "lis"], ["s17", "코르크 소품, 포르투갈 생활용품", "아 비다 포르투게자", "lis"]], "route": [["12/17 목", "고딕 지구", "사바테르 비누 → 수비라 양초 → 라 마누알 알파르가테라(아비뇨점)"], ["12/19 토", "보른 · 카탈루냐 광장", "라 마누알(몬카다점) → 라 치나타(보른점) → 부보 → 엘 코르테 잉글레스 지하 → 밤에 캄 노우 공식 스토어"], ["12/22 화", "그라시아 거리", "초콜라테 아마트예르 → 라 치나타(디푸타시오점) → 비센스 → 스페인 브랜드 매장 → 메르카도나(마요르카 135)"], ["12/22~25", "리스본 바이샤·시아두", "생선 통조림, 클라우스 포르투, 아줄레주, 아 비다 포르투게자"], ["12/26 토", "리스본 공항", "짐 부치기 전에 택스리펀 세관 도장 받기"]], "lis": [["콘세르베이라 드 리스보아", "1930년부터 이어 온 생선 통조림 가게", "레트로 포장 정어리·문어 통조림", "구글 지도에서 확인", "", "12/22~25", "일반 추천", "Conserveira de Lisboa"], ["로자 다스 콘세르바스", "포르투갈 통조림 브랜드를 모아 둔 가게", "브랜드별 통조림 비교, 선물 포장", "구글 지도에서 확인", "", "12/22~25", "일반 추천", "Loja das Conservas Lisboa"], ["클라우스 포르투", "포르투갈 비누 브랜드", "예쁜 종이 포장 비누, 핸드크림", "구글 지도에서 확인", "", "12/22~25", "일반 추천", "Claus Porto Chiado Lisboa"], ["아 비다 포르투게자", "포르투갈 옛 브랜드 생활용품 편집숍", "코르크 소품, 비누, 도자기, 문구", "구글 지도에서 확인", "", "12/22~25", "일반 추천", "A Vida Portuguesa Chiado"]], "brands": ["ZARA", "Mango", "Massimo Dutti", "Bershka", "Camper", "LOEWE", "Bimba y Lola", "Desigual"], "tax": [["매장에서", "여권을 보여 주고 택스프리 서류(DIVA)를 받아요. 영수증도 같이 챙기기."], ["바르셀로나 공항에선 안 해요", "12/22엔 리스본으로 가니 EU를 떠나는 게 아니에요. 스페인 공항 키오스크는 EU를 바로 떠날 때만 써요."], ["12/26 리스본 공항", "EU를 마지막으로 떠나는 곳이라 여기서 처리해요. 짐 부치기 전에 세관(Tax Free Customs)에 여권, 탑승권, 영수증, 서류, 산 물건을 보여 주고 도장을 받아요."], ["물건은 꺼낼 수 있게", "물건이 없으면 도장을 못 받아요. 위탁 수하물에 넣을 물건은 맨 위에."], ["기한", "구매한 달 + 3개월 안에 도장. 시간이 걸리니 공항엔 넉넉히."]]};
+const SHOP={"souv": [["s1", "트러플 올리브오일, 무화과 발사믹 크림", "라 치나타", "bcn"], ["s2", "카렌듈라 비누, 고체 샴푸", "사바테르 형제 비누", "bcn"], ["s3", "에스파드리유", "라 마누알 알파르가테라", "bcn"], ["s4", "사그라다 파밀리아 모양 양초", "수비라 양초", "bcn"], ["s5", "뚜론(누가)", "토론스 비센스 · 엘 코르테 잉글레스 지하", "bcn"], ["s6", "이비자 꽃소금, 라비토스 로얄 무화과 초콜릿", "엘 코르테 잉글레스 지하", "bcn"], ["s7", "선물용 초콜릿", "초콜라테 아마트예르 · 부보", "bcn"], ["s8", "포텐시아토르 (마시는 영양제)", "약국: \"뽀뗀씨아또르 뽀르 파보르\"", "bcn"], ["s9", "지아자 산양유 크림, 셰크폰 콜라겐 크림", "프리모르", "bcn"], ["s10", "사봉 바디 스크럽, 러쉬 제품", "사봉 · 러쉬", "bcn"], ["s11", "카바·페네데스 화이트, 프리오랏 레드", "와인 가게 · 마트 · 공항", "bcn"], ["s12", "바르사 유니폼·굿즈", "캄 노우 공식 스토어 (12/19 경기 날)", "bcn"], ["s13", "정어리·생선 통조림 (예쁜 포장)", "콘세르베이라 드 리스보아 · 로자 다스 콘세르바스", "lis"], ["s14", "클라우스 포르투 비누", "시아두 매장", "lis"], ["s15", "아줄레주 타일·소품", "바이샤·알파마 가게", "lis"], ["s16", "포트와인, 진자(체리주)", "와인 가게 · 공항", "lis"], ["s17", "코르크 소품, 포르투갈 생활용품", "아 비다 포르투게자", "lis"]], "route": [["12/17 목", "고딕 지구", "사바테르 비누 → 수비라 양초 → 라 마누알 알파르가테라(아비뇨점)"], ["12/19 토", "보른 · 카탈루냐 광장", "라 마누알(몬카다점) → 라 치나타(보른점) → 부보 → 엘 코르테 잉글레스 지하에서 식품 선물 미리 구매 → 밤에 캄 노우 공식 스토어"], ["12/22 화", "그라시아 거리", "10:15~11:15 초콜라테 아마트예르 또는 라 치나타 → 11:30 호텔 체크아웃"], ["12/22~25", "리스본 바이샤·시아두", "생선 통조림, 클라우스 포르투, 아줄레주, 아 비다 포르투게자"], ["12/26 토", "리스본 공항", "짐 부치기 전에 택스리펀 세관 도장 받기"]], "lis": [["콘세르베이라 드 리스보아", "1930년부터 이어 온 생선 통조림 가게", "레트로 포장 정어리·문어 통조림", "구글 지도에서 확인", "", "12/22~25", "일반 추천", "Conserveira de Lisboa"], ["로자 다스 콘세르바스", "포르투갈 통조림 브랜드를 모아 둔 가게", "브랜드별 통조림 비교, 선물 포장", "구글 지도에서 확인", "", "12/22~25", "일반 추천", "Loja das Conservas Lisboa"], ["클라우스 포르투", "포르투갈 비누 브랜드", "예쁜 종이 포장 비누, 핸드크림", "구글 지도에서 확인", "", "12/22~25", "일반 추천", "Claus Porto Chiado Lisboa"], ["아 비다 포르투게자", "포르투갈 옛 브랜드 생활용품 편집숍", "코르크 소품, 비누, 도자기, 문구", "구글 지도에서 확인", "", "12/22~25", "일반 추천", "A Vida Portuguesa Chiado"]], "brands": ["ZARA", "Mango", "Massimo Dutti", "Bershka", "Camper", "LOEWE", "Bimba y Lola", "Desigual"], "tax": [["매장에서", "여권을 보여 주고 택스프리 서류(DIVA)를 받아요. 영수증도 같이 챙기기."], ["바르셀로나 공항에선 안 해요", "12/22엔 리스본으로 가니 EU를 떠나는 게 아니에요. 스페인 공항 키오스크는 EU를 바로 떠날 때만 써요."], ["12/26 리스본 공항", "위탁할 물건은 체크인 때 먼저 신고하고 짐을 넘기기 전에 세관 안내를 받아요. 스페인 발급 서류와 영수증·여권·탑승권·물품을 준비해요. 기내 반입품은 보안검색 후 처리해요."], ["물건은 꺼낼 수 있게", "물건이 없으면 도장을 못 받아요. 위탁 수하물에 넣을 물건은 맨 위에."], ["기한", "구매한 달 + 3개월 안에 도장. 시간이 걸리니 공항엔 넉넉히."]]};
 const EAT={"food": [["분보 (고딕점)", "베트남 쌀국수 · 대성당 바로 앞", "소고기 쌀국수, 차가운 쌀국수 샐러드, 점심 메누 델 디아", "매일 11:00~23:30", "", "12/17 점심", "친구 추천", "Bun Bo Vietnam Gotic Barcelona", "asia"], ["카사 롤레아", "상그리아 회사의 타파스 바", "상그리아 5종(잔 €4.5~5, 병 €9~13), 가벼운 타파스", "매일 09:00~24:00", "", "12/17 저녁", "친구 추천 · 예약 추천", "Casa Lolea Barcelona", "tapas"], ["엘 글롭 가우디", "빠에야 · 사그라다 파밀리아 근처", "1인 빠에야, 먹물 빠에야, 이베리코 항정살, 양파 수프, 칼솟(겨울)", "월~금 08:00~24:00 · 토·일 12:00~24:00", "", "12/18 점심 대안", "친구 추천 · 인스타", "El Glop Gaudi Barcelona", "tapas"], ["바르 카녜테", "미슐랭 가이드 타파스 바", "코카 데 크리스탈(토마토 빵), 오징어 샌드위치, 해산물 타파스", "월~토 13:00~24:00", "일요일 휴무", "12/19 점심", "인스타 · 예약 권장", "Bar Canete Carrer de la Unio 17 Barcelona", "tapas"], ["시우다드 콘달", "꿀대구 · 비니투스와 같은 그룹", "꿀대구(바칼라오 알 알리올리 데 미엘), 계란 감자 Cabreaos, 클라라", "매일 09:00~01:00", "", "12/20 저녁", "친구 추천 · 인스타", "Ciutat Comtal Rambla de Catalunya 18 Barcelona", "tapas"], ["비니투스", "꿀대구 원조 맛집", "꿀대구, 감바스 알 아히요, 가지 튀김, 푸아그라 안심 몬타디토", "콘셀 데 센트점 매일 11:00~01:00", "", "12/20 대안", "친구 추천", "Vinitus Consell de Cent 333 Barcelona", "tapas"], ["라 플라우타 (람블라 데 카탈루냐점)", "같은 그룹 · 대기 짧은 편", "꿀대구, 푸아그라 소고기 타파스", "매일 09:00~01:00", "아리바우점은 일요일 휴무", "12/20 대안", "친구 추천", "La Flauta Rambla de Catalunya Barcelona", "tapas"], ["세르베세리아 카탈라나", "같은 그룹 · 호텔 액추얼 근처", "몬타디토, 타파스", "매일 09:00~01:00", "", "12/20 대안", "친구 추천", "Cerveseria Catalana Barcelona", "tapas"], ["안소이타 보데가", "같은 그룹", "타파스, 와인", "매일 12:00~24:00", "", "", "친구 추천", "Anxoita Bodega Barcelona", "tapas"], ["킴엣 & 킴엣", "몬타디토 · 포블섹(몬주익 아래)", "꿀+연어 몬타디토, 새우, 수제 맥주. 카운터 가까이 자리 잡기", "월~금 12:00~16:00 · 18:00~22:30", "토·일 휴무", "12/21 점심", "친구 추천 · 오픈 20분 전 줄", "Quimet & Quimet Barcelona", "tapas"], ["깐 마호", "바르셀로네타 해변 해산물", "먹물 빠에야(2인 이상), 문어, 가리비, 아귀", "일·화 13:00~16:30 · 수~토 13:00~22:30", "월요일 휴무 (12/21엔 못 가요)", "", "친구 추천", "Can Majo Barcelona", "tapas"], ["차오 페스카오", "해산물 전문", "새끼 오징어 튀김, 아귀 구이. 진열된 생물을 골라 조리법 선택", "매일 12:30~16:00 · 19:00~22:45", "", "", "친구 추천 · 오픈 20분 전 줄", "Chao Pescao Barcelona", "tapas"], ["피리네우 엔 보카", "이베리코 돼지고기 · 가성비", "메인 주문 시 스타터 1 + 사이드 2. 미트볼, 항정살(세크레토), 가스파초", "월~토 10:30~23:00", "일요일 휴무", "", "친구 추천", "Pirineu En Boca Barcelona", "tapas"], ["로칼 바", "친절한 타파스 바", "문어 요리 뿔뽀 강추, 빠에야는 비추", "매일 12:00~15:30 · 19:00~23:30", "", "", "친구 추천", "Lokal Bar Barcelona", "tapas"], ["보데가 젤리다", "카탈란 노포 · 현지인 아침", "메뉴 대부분 €3~5, 조리소 피칸테, 계란 프라이", "구글 지도에서 확인", "", "", "투어펠리스 인스타", "Bodega Gelida Barcelona", "tapas"], ["또르띠야 맛집 5곳", "현지인 추천", "Bar Galán · Colmado Wilmot · Bar Bocata · Bar Remedios · La Fonda de Pirenaicas", "가게마다 달라요", "", "", "투어펠리스 인스타", "tortilla Barcelona", "tapas"], ["첸지", "중국 식당 · 양 많고 저렴", "우육탕면(38번), 고기·야채 볶음밥(49번). 테이블 고추기름 넣기", "수~월 12:00~16:30 · 19:00~23:30", "화요일 휴무", "", "친구 추천", "Chen Ji Barcelona", "asia"], ["한식당 3곳", "한식 생각날 때", "하나식당 · 서울나들이 · 서울사람들", "구글 지도에서 확인", "", "", "친구 추천", "Korean restaurant Barcelona", "asia"], ["쵹 (chök)", "도넛·초콜릿", "피스타치오 가나슈 도넛. 크니까 하나 나눠 먹기", "매일 09:00~21:00 (카르메 3 / 라멜레레스 26)", "", "12/19 오전 보케리아 근처", "친구 추천", "chok Carrer del Carme 3 Barcelona", "sweet"], ["델라크렘", "젤라또", "과일 소르베 실패 없음. 작은 컵에 두 가지 맛", "엔릭 그라나도스점 월~수 09:30~21:30 · 목~일 ~00:30", "", "호텔 액추얼 근처", "친구 추천", "delaCrem Enric Granados 15 Barcelona", "sweet"]], "shops": [["사바테르 형제 비누", "삼대째 이어 온 천연 수제 비누 가게 (원래 향수 가게)", "카렌듈라 비누(피부 진정), 고체 샴푸. 무게로 €3~8", "월~토 10:00~20:30 · 일 12:00~18:00", "", "12/17 고딕 지구", "투어펠리스 · 친구 추천", "Sabater Hnos Placa Sant Felip Neri Barcelona"], ["수비라 양초", "1761년부터, 바르셀로나에서 가장 오래된 양초 가게", "사그라다 파밀리아 모양 양초", "구글 지도에서 확인", "", "12/17 고딕 지구", "친구 추천", "Cereria Subira Barcelona"], ["라 마누알 알파르가테라", "1940년대부터 이어 온 수제 에스파드리유", "€10대~€80~90. 금방 늘어나니 딱 맞게. 한국어 안내 가능", "보른점(몬카다 13) 매일 10:00~21:30 · 고딕점 월~토", "고딕점은 일요일 휴무", "12/19 피카소 미술관 거리", "투어펠리스 · 친구 추천", "La Manual Alpargatera Montcada 13 Barcelona"], ["라 치나타", "올리브 전문점", "트러플 올리브오일, 무화과 발사믹 크림, 올리브 화장품", "월~토 10:00~21:00 · 일 12:00~20:00", "", "12/19 보른 · 12/22 디푸타시오점", "투어펠리스 · 친구 추천", "La Chinata Passeig del Born 11 Barcelona"], ["부보 (Bubó)", "보른의 초콜릿 디저트 가게", "초콜릿, 케이크", "구글 지도에서 확인", "", "12/19 보른", "친구 추천", "Bubo Barcelona Caputxes"], ["엘 코르테 잉글레스", "카탈루냐 광장 백화점 · 지하 식품관", "이비자 꽃소금, 라비토스 로얄 무화과 초콜릿, 비센스 뚜론, 약국 코너", "월~토 09:00~21:00", "일요일 휴무", "12/19 오후 (호텔 재즈 옆)", "투어펠리스 · 친구 추천", "El Corte Ingles Placa de Catalunya Barcelona"], ["초콜라테 아마트예르", "카사 아마트예르의 초콜릿 가게", "선물용 초콜릿", "구글 지도에서 확인", "", "12/22 그라시아 거리", "친구 추천", "Chocolate Amatller Passeig de Gracia 41"], ["토론스 비센스", "1775년부터 이어 온 뚜론(누가)", "뚜론, 초콜릿, 콜라보 한정 맛", "지점마다 달라요", "", "12/22 그라시아 거리", "친구 추천", "Torrons Vicens Barcelona"], ["메르카도나", "스페인 국민 마트", "아래 마트 장보기 목록 참고", "지점마다 달라요", "대부분 일요일 휴무", "12/22 (마요르카 135점이 호텔 액추얼 근처)", "투어펠리스 · 친구 추천", "Mercadona Carrer de Mallorca 135 Barcelona"], ["사봉 · 러쉬", "바디 케어", "사봉 바디 스크럽·워시, 러쉬는 스페인이 세계에서 세 번째로 저렴", "구글 지도에서 확인", "", "", "친구 추천", "Sabon Barcelona"], ["칼파 · 핀자트", "가방", "칼파는 바르셀로나 보도블록 무늬 가죽 가방, 핀자트는 예술가 협업 가방(스페인의 프라이탁)", "구글 지도에서 확인", "", "", "친구 추천", "Calpa Barcelona"], ["프리모르 · 약국", "화장품·영양제", "지아자 산양유 크림, 셰크폰 콜라겐 크림. 약국에서 \"뽀뗀씨아또르 뽀르 파보르\"(20앰플 €10대 후반)", "구글 지도에서 확인", "", "", "친구 추천", "Primor Barcelona"]], "mart": [["m1", "Valor 카카오 분말 (Cacao a la Taza)", "츄러스 찍어 먹는 진한 초코"], ["m2", "하센다도 꿀국화차 (Manzanilla sabor Miel)", "메르카도나 것이 가장 달달"], ["m3", "땅콩·호두 초콜릿, 포켓 커피", "에스프레소 든 초콜릿"], ["m4", "올리브 바디 크림, 아르간 바디로션, 핸드크림", "€2대 보습템"], ["m5", "프로폴리스 스프레이", "목 아플 때"], ["m6", "해산물 통조림", ""], ["m7", "Nocilla, Cola Cao, Cacaolat", "스페인 초코잼·초코우유"], ["m8", "Torres 감자칩", "트러플·하몽 맛"], ["m9", "Damm Lemon, 환타 오렌지", "현지에서 마시기"], ["m10", "Deliplus 화장품", "샘플로 발색 보고 사기"], ["m11", "에그타르트, 착즙 오렌지주스", "빵·과일 코너, 현지에서 먹기"]], "oil": [["아르베키나", "Arbequina", "부드럽고 달콤, 과일 향. 쓴맛·매운맛이 적어 처음이면 이것", "샐러드, 빵"], ["피쿠알", "Picual", "쌉싸름하고 매운맛이 뚜렷, 풀·토마토 줄기 향. 보관성 좋음", "튀김, 볶음"], ["오히블랑카", "Hojiblanca", "쓴맛·매운맛 적당, 후추와 아몬드 향. 균형형", "생선, 샐러드, 파스타"], ["코르니카브라", "Cornicabra", "과일 향이 강하고 고소한 끝맛. 폴리페놀이 많아요", "구운 채소, 고기"]], "drink": ["상그리아", "카바 (카탈루냐 스파클링)", "띤또 데 베라노", "에스트레야·이네딧 맥주", "클라라 (맥주+레몬)", "리오하 와인", "오르차타", "베르뭇", "와인 사 가기: 화이트·스파클링은 페네데스, 레드는 프리오랏"], "markets": [["콘셉시오 시장", "Mercat de la Concepció · 아라고 313, 호텔 액추얼에서 가까운 동네 시장", "Mercat de la Concepcio Barcelona"], ["산 안토니 시장", "Mercat de Sant Antoni · 리모델링된 큰 동네 시장", "Mercat de Sant Antoni Barcelona"], ["엔칸츠 벼룩시장", "월·수·금·토 09:00~20:00, 무료. 거울 지붕이 사진 명소. 장물·바가지 주의 댓글이 있어요", "Mercat dels Encants Barcelona"]]};
-const COSTS=[['가는 편 항공 (트립닷컴)',1398400,'air'],['오는 편 항공 (고투게이트)',2357734,'air'],['호텔 재즈 3박',597664,'h'],['호텔 액추얼 2박',287735,'h'],['우루 호시우 4박',509502,'h']];
+// 공식 안내를 확인한 날짜별 식사 후보
+const diningStops = [
+ ["부보", "바르셀로나 · 보른, 산타 마리아 델 마르 옆", "샤비나(Xabina)는 아몬드와 향신료를 넣은 시트에 다크초콜릿 무스와 바삭한 프랄리네를 겹친 케이크예요. 둘이 하나를 나눠도 좋아요.", "Caputxes 10 · 통상 09:00~20:00", "", "12/17 보른 산책 · 선택", "샤비나 공식 메뉴", "Bubó Barcelona Caputxes 10", "sweet", "https://bubo.es/en/cakes/734-xabina-individual.html"],
+ ["파브리카 모리츠", "바르셀로나 · 산트 안토니, 호텔 재즈 방면", "양조장의 생맥주에 브라바스 감자와 크로케타를 곁들여요. 금요일 밤 워킹투어 뒤 따뜻한 저녁을 먹기 좋아요.", "Ronda de Sant Antoni 41 · 통상 12:00~01:00", "", "12/18 야경 투어 후", "공식 메뉴·영업시간", "Fàbrica Moritz Barcelona Ronda Sant Antoni 41", "food", "https://fabricamoritzbarcelona.com/en/"],
+ ["에스크리바", "바르셀로나 · 보케리아 시장 옆 람블라점", "피카소 미술관 예약이 이르면 페이스트리 하나를 포장해요. 천천히 앉아 먹는 날에는 기존 페트리촐 핫초코와 한 곳만 골라요.", "Rambla de les Flors 83 · 토요일 09:00~21:00", "", "12/19 시장 간식 · 선택", "공식 지점·영업시간", "Escribà La Rambla 83 Barcelona", "sweet", "https://escriba.es/es/tiendas"],
+ ["라 타페리아", "바르셀로나 · 그라시아 거리 엘 나시오날 안", "빠에야 대신 짧은 면에 아이올리를 곁들인 피데우아를 먹어 봐요. 일요일 투어 후 시우다드 콘달 대기가 길 때 고를 만해요.", "Passeig de Gràcia 24 bis · 통상 12:00~01:00", "현장 도착 순서로 입장해요.", "12/20 저녁 대안", "공식 메뉴·입장 안내", "La Taperia El Nacional Passeig de Gràcia 24 bis Barcelona", "food", "https://www.elnacionalbcn.com/en/restaurant/la-taperia/"],
+ ["콘페이타리아 나시오날", "리스본 · 호시우 옆 피게이라 광장 본점", "이곳에서 1875년부터 만들어 온 성탄 빵 볼루헤이(Bolo-Rei)를 골라 보세요. 설탕에 절인 과일과 견과류가 들어가 나타와는 또 다른 맛이에요.", "Praça da Figueira · 체크인 뒤 바로 걸어갈 수 있어요.", "", "12/22 체크인 후 · 선택", "제과점 공식 안내", "Confeitaria Nacional Praça da Figueira Lisboa", "sweet", "https://www.confeitarianacional.com/"],
+ ["마르티뉴 다 아르카다", "리스본 · 코메르시우 광장 아케이드", "대표 메뉴 바칼랴우 아 마르티뉴는 도톰한 대구 튀김에 양파와 얇게 튀긴 감자를 곁들여요. 광장의 야경을 보고 바로 식사할 수 있어요.", "Praça do Comércio 3 · 통상 저녁 19:00~22:00", "예약 문의", "12/22 첫 저녁 후보", "레스토랑 공식 메뉴", "Martinho da Arcada Praça do Comércio 3 Lisboa", "food", "https://martinhodaarcada.pt/"],
+ ["피리키타", "리스본 근교 · 신트라 구시가지", "따뜻한 트라베세이루의 바삭한 겹 사이에 달걀과 아몬드 크림이 들어 있어요. 정차 시간이 짧으면 포장해요.", "Piriquita I · 평일 08:30~19:00", "", "12/23 자유시간 · 선택", "공식 매장·영업시간", "Casa Piriquita I Sintra", "sweet", "https://piriquita.pt/pages/as-nossas-lojas"],
+ ["솔라 두스 프레준투스", "리스본 · 헤스타우라도레스 광장 북쪽", "랍스터·새우를 넣은 포르투갈식 쌀요리(Arroz de lagosta e gambas)를 추천해요. 공식 메뉴에는 한 접시 €35.50으로 표시돼요. 2인용 먹물밥(Arroz Negro)도 있어요.", "Rua das Portas de Santo Antão 150", "투어 해산 시간을 확인한 뒤 예약해요.", "12/23 투어 후 저녁 후보", "공식 메뉴·예약", "Solar dos Presuntos Rua das Portas de Santo Antão 150 Lisboa", "food", "https://solardospresuntos.com/"],
+ ["산티니", "리스본 · 시아두, 카르무 거리점", "알렌테주 헤이즐넛 젤라토나 달걀 크림과 잣을 넣은 맛을 골라요. 산책 중 매대에 나온 맛을 보고 두 가지를 나눠 먹기 좋아요.", "Rua do Carmo 88 · 이브 특별영업은 방문 전 확인", "", "12/24 쇼핑 간식 · 선택", "공식 지점·영업시간", "Santini Chiado Rua do Carmo 88 Lisboa", "sweet", "https://www.santini.pt/lojas/"],
+ ["파스테이스 드 벨렝", "리스본 · 제로니무스 수도원 옆", "따뜻한 에그타르트와 커피를 주문해요. 하나는 그대로, 다른 하나는 계피를 뿌려 둘이 비교해 보세요.", "Rua de Belém 84–92 · 12/24·25 08:00~19:00", "", "12/24 벨렝 오전", "공식 성탄 영업시간", "Pastéis de Belém Rua de Belém 84 Lisboa", "sweet", "https://pasteisdebelem.pt/en/contact/"],
+ ["바란다 드 리스보아", "리스본 · 마르팅 모니즈, 호텔 문디알", "도심 전망을 보며 성탄 식사를 할 수 있어요. 이브 저녁과 성탄 점심 중 한 끼를 골라 호시우 숙소나 알파마 산책에 연결해요.", "Praça Martim Moniz 2 · 2026년 12/24 저녁과 12/25 점심 공식 공지", "예약 화면에서 두 사람 총액·잔여석·취소 조건 확인", "12/24 저녁 또는 12/25 점심", "성탄 메뉴·예약", "Varanda de Lisboa Hotel Mundial Praça Martim Moniz 2 Lisboa", "food", "https://varandadelisboa.pt/en/events/"],
+];
+const COSTS=[['가는 편 항공 (트립닷컴)',1398400,'air'],['오는 편 항공 (고투게이트)',2357734,'air'],['바르셀로나→리스본 항공 (트립닷컴)',306600,'air'],['호텔 재즈 3박',597664,'h'],['호텔 액추얼 2박',287735,'h'],['우루 호시우 4박',509502,'h']];
 const ONSITE=[['바르사 티켓 2장 + 얼리 액세스','€485 (카드 결제 완료)'],['호텔 재즈 도시세','약 ₩70,740'],['호텔 액추얼 관광세','약 ₩45,392'],['우루 호시우 세금','약 ₩46,848'],['가우디 투어 입장권·택시 (현금)','€110'],['성당 내부 투어 입장권 (대행, 사전 결제)','€52'],['성당 내부 투어 공인 가이드비 (현금)','€20'],['몬지 투어 성모상 입장권','€28'],['신트라 입장권 (현금)','€64']];
 
 const won=n=>'₩'+n.toLocaleString('ko-KR');
@@ -417,7 +449,7 @@ const localDay = instant => {
   const time = instant.getTime();
   const zone = time < Date.parse('2026-12-17T02:55:00Z') ? 'Asia/Seoul' :
     time < Date.parse('2026-12-17T09:55:00Z') ? 'Europe/Istanbul' :
-    time < Date.parse('2026-12-22T16:55:00Z') ? 'Europe/Madrid' :
+    time < Date.parse('2026-12-22T13:35:00Z') ? 'Europe/Madrid' :
     time < Date.parse('2026-12-26T20:55:00Z') ? 'Europe/Lisbon' :
     time < Date.parse('2026-12-27T09:20:00Z') ? 'Europe/Istanbul' : 'Asia/Seoul';
   return new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(instant);
@@ -494,14 +526,28 @@ function blogForStop(name) {
  if(!ref)return '';
  return `<div class="pick-links"><a href="https://m.blog.naver.com/ssyywang/${ref.id}" target="_blank" rel="noopener noreferrer">${esc(ref.label)} ↗</a> · <a href="${esc(ref.official[1])}" target="_blank" rel="noopener noreferrer">${esc(ref.official[0])} ↗</a></div>`;
 }
-const row=([time,name,detail,tag,query],index)=>`<details class="record"><summary><time>${esc(time||'메모')}</time><strong>${esc(name)}</strong><span>${labels[tag]?`<span class="badge ${esc(tag)}">${labels[tag]}</span>`:''}</span></summary><div class="detail">${esc(detail||'여행 일정에 저장된 항목이에요.')} ${query?`<button type="button" class="route-jump" data-stop="${index}">이 장소로 길찾기</button>`:''}${blogForStop(name)}${relatedPosts(name,detail,query)}</div></details>`;
+const practicalSources = [
+ ['사그라다 파밀리아 내부 투어','성당 입장 규정','https://sagradafamilia.org/en/faqs'],
+ ['벙커 델 카르멜 전망','시청 공식 개방시간','https://guia.barcelona.cat/en/detall/document_99400267435.html'],
+ ['FC 바르셀로나 vs 레알 소시에다드','구단 공식 경기 일정','https://www.fcbarcelona.com/en/football/first-team/schedule'],
+ ['택스리펀','리스본 공항 환급 절차','https://www.lisbonairport.pt/en/lis/services-shopping/essential-services/vat-refund'],
+ ['카스카이스 바닷가','CP 열차 시간표','https://www.cp.pt/info/documents/20117/595713/comboios-urbanos-lisboa-cascais.pdf/8190d7e2-0dc8-f0d4-adba-3f792632c113'],
+];
+function stopSources(name,detail) {
+ const content=name+' '+detail;
+ const links=diningStops.filter(([place])=>content.includes(place)).map(r=>[r[0]+' · '+r[6],r[9],r[7]]);
+ for(const [term,label,url] of practicalSources)if(name.includes(term))links.push([label,url]);
+ if(!links.length)return '';
+ return '<div class="pick-links">'+links.map(([label,url,place])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>${place?` · <a href="${gm(place)}" target="_blank" rel="noopener noreferrer">${esc(label.split(' · ')[0])} 지도 ↗</a>`:''}`).join('<br>')+'</div>';
+}
+const row=([time,name,detail,tag,query],index)=>`<details class="record"><summary><time>${esc(time||'메모')}</time><strong>${esc(name)}</strong><span>${labels[tag]?`<span class="badge ${esc(tag)}">${labels[tag]}</span>`:''}</span></summary><div class="detail">${esc(detail||'여행 일정에 저장된 항목이에요.')} ${query?`<button type="button" class="route-jump" data-stop="${index}">이 장소로 길찾기</button>`:''}${stopSources(name,detail)}${blogForStop(name)}${relatedPosts(name,detail,query)}</div></details>`;
 const chip=d=>`<span class="city-tag ${d.city}">${esc(d.cityN)}</span>`;
 const dateLabel=d=>`12월 ${Number(d.d.slice(-2))}일 ${d.w}요일`;
 const groupLabel=d=>d.city==='air'?'이동일':d.d.endsWith('-22')?'도시 이동':d.cityN;
 const facts=d=>{
- const ticket=TICKETS.filter(t=>t.d===md(d.d));
+ const ticket=[...TICKETS,...TOURS].filter(t=>t.d===md(d.d));
  return `<div class="fact"><small>이날 숙소</small><b>${esc(d.stay)}</b><p>${esc((STAYS.find(s=>s.n.startsWith(d.stay))||{}).addr||groupLabel(d))}</p></div>`+
- (d.d.endsWith('-19')?'<div class="fact"><small>구매한 티켓 · 입장 안내</small><b>19:00–19:30 · E 게이트</b><p>21:00 킥오프 · 스포티파이 캄 노우</p><a href="#tickets">티켓 보기 →</a></div>':ticket.length?`<div class="fact"><small>이날 예약 · ${ticket.length}건</small><b>${esc(ticket[0].t)}</b><p>${esc(ticket[0].st[1])}</p><a href="#tickets">예약 보기 →</a></div>`:'');
+ (d.d.endsWith('-19')?'<div class="fact"><small>구매한 티켓 · 입장 안내</small><b>19:00–19:30 · E 게이트</b><p>21:00 킥오프 · 스포티파이 캄 노우</p><a href="#tickets">티켓 보기 →</a></div>':ticket.length?`<div class="fact"><small>이날 예약 · ${ticket.length}건</small><b>${esc(ticket[0].t)}</b><p>${esc(ticket[0].st[1])}</p><a href="${ticket[0].meet?'#tours':'#tickets'}">${ticket[0].meet?'투어 모아보기':'예약 보기'} →</a></div>`:'');
 };
 const crownPost='https://www.instagram.com/p/DRB-Z-uEzjt/';
 const lisbonPicks={
@@ -523,7 +569,7 @@ const lisbonPicks={
    links:[['왕관부부의 리스본 아홉 곳',crownPost]]},
  '2026-12-26':{
    title:'체크아웃 전, 상 조르즈 성',place:'Castelo de São Jorge, Lisboa',
-   note:'왕관부부가 고른 성을 출국일 첫 코스로 두었어요. 공식 일정상 24·25일은 휴관이고 26일은 겨울 개장 시각이 09:00예요. 성벽 전망을 먼저 보고 정오 체크아웃에 맞춰 호텔로 돌아와요.',
+   note:'왕관부부가 고른 성을 출국일 첫 코스로 두었어요. 공식 일정상 24·25일은 휴관이고 26일은 겨울 개장 시각이 09:00예요. 성벽 전망을 먼저 보고 10:30쯤 나와 11:30 호텔 체크아웃을 목표로 해요.',
    links:[['왕관부부 인스타그램',crownPost],['성 공식 운영시간','https://castelodesaojorge.pt/en/information/useful-information/']]}
 };
 function lisbonRecommendation(date){
@@ -670,6 +716,21 @@ document.getElementById('flights').innerHTML=FLIGHTS.map(f=>`<article class="car
 /* stays */
 document.getElementById('stays').innerHTML=STAYS.map(s=>`<article class="card"><div class="chead"><span class="pill ${s.city}">${s.city==='lis'?'리스본':'바르셀로나'} · ${esc(s.nights)}</span><span class="st ok">예약 확정</span></div><div class="cbody"><h3 style="font-size:21px">${esc(s.n)}</h3><p class="note" style="margin-top:4px">${esc(s.room)}</p><div class="io"><div><span>체크인</span><b>${esc(s.in[0])}</b><br>${esc(s.in[1])}</div><div><span>체크아웃</span><b>${esc(s.out[0])}</b><br>${esc(s.out[1])}</div></div><p style="margin:0">${esc(s.addr)} · <a class="map" href="${gm(s.q)}" target="_blank" rel="noopener">지도 열기</a></p><p class="note">${esc(s.tax)} · ${esc(s.extra)}</p>${relatedPosts(s.n,s.q)}<p class="${s.warn?'warn':'note'}">${esc(s.policy)}</p><div class="codes">${codeRow('아고다 예약번호',s.code)}<div class="code"><span>결제 금액</span><b>${esc(s.price)}</b><span></span></div></div></div></article>`).join('');
 
+/* tours */
+const tourList=document.getElementById('tour-list');
+tourList.innerHTML=DAYS.map(day=>{
+ const tours=TOURS.filter(t=>t.d===md(day.d));
+ if(!tours.length)return '';
+ const entries=tours.map(t=>`<article class="tour-item">
+  <div class="tour-when"><strong>${esc(t.when)}</strong><span class="st ${t.st[0]}">${esc(t.st[1])}</span></div>
+  <div><h4>${esc(t.t)}</h4><p class="note">${esc(t.sub)}</p><p>${esc(t.course)}</p>
+  <p><b>집결</b> · ${esc(t.meet)} · <a href="${gm(t.q)}" target="_blank" rel="noopener">${t.q==='Sagrada Familia'?'성당 지도':'지도'}</a></p>
+  <p><b>2인 예상</b> · ${esc(t.cost)}</p>
+  <details><summary>요금 내역·준비물</summary><ul>${t.li.map(note=>`<li>${esc(note)}</li>`).join('')}</ul>${relatedPosts(t.t,t.sub,t.q)}</details></div>
+ </article>`).join('');
+ return `<section class="tour-group"><h3>${esc(dateLabel(day))} · ${esc(day.cityN)} <a href="${dayHref(day)}">이날 일정 →</a></h3>${entries}</section>`;
+}).join('');
+
 /* tickets */
 document.getElementById('tickets').innerHTML=TICKETS.map(k=>`<article class="tk${k.hot?' hot':''}"><div class="m"><span class="st ${k.st[0]}">${esc(k.st[1])}</span><h3>${esc(k.t)}</h3><p class="note" style="margin:0">${esc(k.sub)}</p>${relatedPosts(k.t,k.sub,k.q)}<ul>${k.li.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${k.code?.[1]?`<div class="codes">${codeRow(k.code[0],k.code[1])}</div>`:''}${k.q?`<p style="margin:10px 0 0"><a class="map" href="${gm(k.q)}" target="_blank" rel="noopener">지도 열기</a></p>`:''}</div><div class="s"><b>${esc(k.d)}</b><span>${esc(k.w)}</span></div></article>`).join('');
 
@@ -691,9 +752,10 @@ document.getElementById('onsite').innerHTML=`<tr><th>항목</th><th style="text-
 
 /* eat */
 {
-window.ecard=(r)=>{const [n,ko,mn,hr,cl,plan,src,q]=r;return `<article class="ec">${plan?`<span class="plan">${esc(plan)}</span>`:''}<h4>${esc(n)}</h4><p class="ko">${esc(ko)}</p><p class="mn">${esc(mn)}</p><p class="hr">${esc(hr)}</p>${cl?`<p class="cl">${esc(cl)}</p>`:''}${relatedPosts(n,mn,q)}<div class="ft"><span>${esc(src)}</span><a class="map" href="${gm(q)}" target="_blank" rel="noopener">지도 열기</a></div></article>`};
-document.getElementById('eat-food').innerHTML=EAT.food.filter(r=>r[8]!=='sweet').map(r=>ecard(r)).join('');
-document.getElementById('eat-sweet').innerHTML=EAT.food.filter(r=>r[8]==='sweet').map(r=>ecard(r)).join('');
+window.ecard=(r)=>{const [n,ko,mn,hr,cl,plan,src,q,,url]=r;return `<article class="ec">${plan?`<span class="plan">${esc(plan)}</span>`:''}<h4>${esc(n)}</h4><p class="ko">${esc(ko)}</p><p class="mn">${esc(mn)}</p><p class="hr">${esc(hr)}</p>${cl?`<p class="cl">${esc(cl)}</p>`:''}${relatedPosts(n,mn,q)}<div class="ft">${url?`<a class="map" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(src)} ↗</a>`:`<span>${esc(src)}</span>`}<a class="map" href="${gm(q)}" target="_blank" rel="noopener">지도 열기</a></div></article>`};
+const allFood=[...diningStops,...EAT.food];
+document.getElementById('eat-food').innerHTML=allFood.filter(r=>r[8]!=='sweet').map(r=>ecard(r)).join('');
+document.getElementById('eat-sweet').innerHTML=allFood.filter(r=>r[8]==='sweet').map(r=>ecard(r)).join('');
 document.getElementById('eat-shop').innerHTML=EAT.shops.map(r=>ecard(r)).join('');
 window.SHOPGOT=window.SHOPGOT||store.get('trip-shop',{});const got=window.SHOPGOT;
 const mart=document.getElementById('eat-mart');
