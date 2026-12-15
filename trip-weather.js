@@ -2,10 +2,10 @@
   const sites = {
     bcn:['바르셀로나',41.39,2.17,'Europe/Madrid'], lis:['리스본',38.72,-9.14,'Europe/Lisbon'],
     icn:['인천공항',37.46,126.44,'Asia/Seoul'], ist:['이스탄불 공항',41.28,28.75,'Europe/Istanbul'],
-    mont:['몬세라트 수도원',41.59,1.84,'Europe/Madrid'], gir:['지로나',41.98,2.82,'Europe/Madrid'],
+    mont:['몬세라트 수도원',41.59,1.84,'Europe/Madrid'], sit:['시체스',41.24,1.81,'Europe/Madrid'],
     sin:['신트라',38.80,-9.39,'Europe/Lisbon'], cabo:['호카곶',38.78,-9.50,'Europe/Lisbon']
   };
-  const routes = {16:['icn'],17:['ist','bcn'],20:['mont','gir'],22:['bcn','lis'],23:['sin','cabo'],26:['lis','ist'],27:['ist','icn']};
+  const routes = {16:['icn'],17:['ist','bcn'],21:['mont','sit'],22:['bcn','lis'],23:['sin','cabo'],26:['lis','ist'],27:['ist','icn']};
   const cache = new Map();
   const hour = 3600000;
   function sky(code) {

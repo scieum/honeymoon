@@ -7,3 +7,4 @@
 *.xlsx
 *여행*계획*.md
 *여행*계획*.md
+.playwright-mcp/
